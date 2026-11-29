@@ -21,4 +21,4 @@ claude mcp add --transport http specstream https://api.specstream.ai/mcp
 
 Setup for Claude: https://specstream.ai/docs/mcp/claude
 
-Search: $5 per 1,000 searches, or $1 on the fast tier. Extract: $0.80 per 1,000 pages. Deep Search: 5 cents, 15 cents or $1 a row. New accounts start with $10 of credit, no card. Docs: https://specstream.ai/docs. License: MIT.
+Search: $5 per 1,000 searches, or $1 on the fast tier. Extract: $0.80 per 1,000 pages. Deep Search: 5 cents, 15 cents or $1 a row. New accounts start with $2 of credit, no card. Docs: https://specstream.ai/docs. License: MIT.

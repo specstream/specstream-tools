@@ -161,5 +161,5 @@ Call SpecStream from your own server and keep the key there, or use this package
 
 ## Pricing
 
-New accounts start with $10 of credit, no card.
+New accounts start with $2 of credit, no card.
 See [pricing](https://specstream.ai/pricing), the [API docs](https://specstream.ai/docs/api) and [source and issues](https://github.com/specstream/specstream-tools).

@@ -21,7 +21,7 @@ The script asks before it opens the browser, because a session is charged. Answe
 }
 ```
 
-The key comes from **Agents & API** in the SpecStream workspace. New accounts start with $10 of credit, no card.
+The key comes from **Agents & API** in the SpecStream workspace. New accounts start with $2 of credit, no card.
 
 ## The five calls
 

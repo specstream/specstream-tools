@@ -53,7 +53,7 @@ A report costs $0.10 (Quick), $0.30 (Standard) or $1.00 (Deep). The price is tak
 
 When n8n retries a failed step, the retry returns the same report. It does not start a second one.
 
-New accounts start with $10 of credit, no card. See [pricing](https://specstream.ai/pricing).
+New accounts start with $2 of credit, no card. See [pricing](https://specstream.ai/pricing).
 
 ## Other SpecStream nodes
 

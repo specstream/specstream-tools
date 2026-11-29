@@ -5,7 +5,7 @@ description: Answer a question with a written report from the live web, where ea
 
 # Research report
 
-SpecStream is the live web data engine for teams and agents. Use the configured MCP server at `https://api.specstream.ai/mcp`. The connector signs in through the browser the first time. New accounts start with $10 of credit, no card.
+SpecStream is the live web data engine for teams and agents. Use the configured MCP server at `https://api.specstream.ai/mcp`. The connector signs in through the browser the first time. New accounts start with $2 of credit, no card.
 
 A research report answers a question in plain words with a written report. The run splits the question into parts, searches the live web, reads pages and writes markdown text with numbered citations. For one fact or a quick answer, use the `search-web` skill instead. For a table with the same facts on each row, use `deep-search`.
 

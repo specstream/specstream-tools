@@ -98,7 +98,7 @@ A report costs $0.10 (`quick`), $0.30 (`standard`) or $1.00 (`deep`). The price 
 
 Every caller of the route spends from the balance of the plugin's API key. Use `max_depth` and Kong's rate limiting plugin to set the most a route can spend.
 
-New accounts start with $10 of credit, no card. See [pricing](https://specstream.ai/pricing).
+New accounts start with $2 of credit, no card. See [pricing](https://specstream.ai/pricing).
 
 ## Develop
 

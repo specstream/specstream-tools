@@ -11,7 +11,7 @@ Use the tables in any panel, in transformations, and in alerts.
 
 ## Set up
 
-1. Make an API key at https://specstream.ai (sign-up comes with $10 of credit, no card).
+1. Make an API key at https://specstream.ai (sign-up comes with $2 of credit, no card).
 2. In Grafana, add a data source, pick SpecStream, and paste the key. The key is stored encrypted and is sent only to https://api.specstream.ai.
 3. Choose Save and test.
 

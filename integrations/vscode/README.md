@@ -42,7 +42,7 @@ Browser sessions cost $0.10 an hour, charged by the second, and $1 per 1,000 ste
 
 ## Get started
 
-Open the **Get your first list with SpecStream** walkthrough from the Command Palette (**Welcome: Open Walkthrough**). Your account starts with $10 of credit, no card.
+Open the **Get your first list with SpecStream** walkthrough from the Command Palette (**Welcome: Open Walkthrough**). Your account starts with $2 of credit, no card.
 
 ## Settings
 

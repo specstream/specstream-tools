@@ -435,7 +435,7 @@ def home(settings: Settings, token: str, problem: str = "", question: str = "") 
     else:
         parts.append(
             f'<p>This server has no SpecStream API key yet. <a href="{SIGN_UP}" target="_blank" '
-            'rel="noopener noreferrer">Create a SpecStream account</a>, which starts with $10 of credit, '
+            'rel="noopener noreferrer">Create a SpecStream account</a>, which starts with $2 of credit, '
             "copy an API key from the workspace and save it here.</p>"
         )
     parts.append(

@@ -5,7 +5,7 @@ description: Ask in plain words and get every match on the live web in structure
 
 # Deep Search
 
-SpecStream is the live web data engine for teams and agents. Use the configured MCP server at `https://api.specstream.ai/mcp`. The connector signs in through the browser the first time. New accounts start with $10 of credit, no card.
+SpecStream is the live web data engine for teams and agents. Use the configured MCP server at `https://api.specstream.ai/mcp`. The connector signs in through the browser the first time. New accounts start with $2 of credit, no card.
 
 Deep Search builds a table from a request in plain words: every match on the live web, the same facts on each row. For one fact or a quick answer, use the `search-web` skill instead. For the text of known pages, use `extract-pages`.
 

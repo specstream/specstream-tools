@@ -70,7 +70,7 @@ A session costs $0.10 an hour, charged by the second. Each step costs $0.001 ($1
 
 A session that a workflow does not close ends by its own timeout. **Read a Web Page** closes its browser in every case, also when a step fails.
 
-New accounts start with $10 of credit, no card. See [pricing](https://specstream.ai/pricing).
+New accounts start with $2 of credit, no card. See [pricing](https://specstream.ai/pricing).
 
 ## Other SpecStream nodes
 

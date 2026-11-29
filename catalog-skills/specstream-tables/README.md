@@ -21,4 +21,4 @@ claude mcp add --transport http specstream https://api.specstream.ai/mcp
 
 Then ask Claude for a table in plain words.
 
-Each delivered row costs 5 cents, 15 cents or $1, depending on what the row needs. New accounts start with $10 of credit, no card. Docs: https://specstream.ai/docs. License: MIT.
+Each delivered row costs 5 cents, 15 cents or $1, depending on what the row needs. New accounts start with $2 of credit, no card. Docs: https://specstream.ai/docs. License: MIT.

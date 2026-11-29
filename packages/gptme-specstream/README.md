@@ -25,7 +25,7 @@ gptme finds the plugin through its `gptme.plugins` entry point. The key can also
 SPECSTREAM_API_KEY = "ss_live_..."
 ```
 
-A free account comes with $10 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
+A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
 
 ## As a folder plugin
 

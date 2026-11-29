@@ -84,8 +84,9 @@ class SpecStreamAPI:
         return self._get(f"/v1/workspace/collections/{urllib.parse.quote(list_id, safe='')}")
 
     def extract(self, urls: list[str], format: str = "markdown") -> dict[str, Any]:
-        """The main text of 1 to 20 pages, read live with POST /v1/extract. Only a page with status "ok" is
-        charged ($0.80 per 1,000 pages)."""
+        """The main text of 1 to 20 pages with POST /v1/extract, read live, or from SpecStream's own
+        dated copy when a page is slow or refuses. Only a page with status "ok" is charged ($0.80 per
+        1,000 pages)."""
         if not 1 <= len(urls) <= EXTRACT_MAX_PAGES:
             raise ValueError(f"Send 1 to {EXTRACT_MAX_PAGES} URLs in one Extract call.")
         body = {"urls": list(urls), "format": "text" if format == "text" else "markdown"}

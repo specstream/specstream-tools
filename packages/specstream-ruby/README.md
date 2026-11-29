@@ -144,6 +144,6 @@ The default timeout is 150 seconds (`timeout:`). Redirects are not followed and 
 
 ## Pricing
 
-New accounts start with $10 of credit, no card.
+New accounts start with $2 of credit, no card.
 A Deep Search result costs 5 cents, 15 cents or $1 depending on what the row needs. No result, no charge.
 See [pricing](https://specstream.ai/pricing), the [API docs](https://specstream.ai/docs/api) and [source and issues](https://github.com/specstream/specstream-tools).

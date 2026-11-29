@@ -6,7 +6,7 @@ This folder holds a search plugin for [DonSeTch](https://github.com/dondai44423/
 
 - One file, Python 3.9 or later, standard library only.
 - Fast tier by default: $1 per 1,000 searches of up to 10 results.
-- New accounts start with $10 of credit, no card.
+- New accounts start with $2 of credit, no card.
 
 ## Set it up
 

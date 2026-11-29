@@ -25,6 +25,51 @@ Ask for any dataset in plain words, and SpecStream builds it from the entire liv
 | [Extract API](https://specstream.ai/extract-api) | `POST /v1/extract`. The main text of up to 20 web pages, PDF, Word or Excel files a call. The MCP tool is `read_pages`. | $0.80 per 1,000 pages. A page with no text is not charged. |
 | [Deep Search](https://specstream.ai/deep-search) | Ask in plain words. Get every match on the live web, in structured rows. It also enriches a list you have and monitors for change. | 5¢, 15¢ or $1 a row |
 
+A free account comes with $2 of credit, enough for 2,000 fast searches, and needs no card: [specstream.ai/signup](https://specstream.ai/signup). SpecStream is hosted in the EU.
+
+## First on 15 public search and extract benchmarks
+
+One frozen build, run November 29, 2026, on each benchmark's official questions:
+
+| Benchmark | SpecStream |
+| --- | --- |
+| AA-Omniscience (Artificial Analysis), all 600 questions | **82.67%**, ahead of Keenable 73%, Exa 73% and Perplexity 72% |
+| SurfBench v2, 80 tasks x 3 rounds | **84.6**, ahead of perplexity-fast 80.4, exa-lite 79.3 and parallel 76.6 |
+| WideSearch, all 200 official tasks over 4 trials | **First**, 57.32% Avg@4 item F1 |
+| FRAMES | **90.78%** |
+| TRACE Extract v6, 2,527 URLs | **88.51%** |
+
+Scores and method: [specstream.ai/benchmarks](https://specstream.ai/benchmarks). Every raw answer: [Hugging Face, `SpecStreamAI/benchmark-results`](https://huggingface.co/datasets/SpecStreamAI/benchmark-results).
+
+## Google Custom Search JSON API ends January 1, 2027: change one line
+
+Google ends its Custom Search JSON API for existing customers on January 1, 2027. SpecStream answers `GET /customsearch/v1` in Google's own JSON (`items[]`, `searchInformation`, `queries.nextPage`). Change the host and the key, and keep the rest of your code:
+
+```diff
+- https://www.googleapis.com/customsearch/v1?key=GOOGLE_KEY&cx=YOUR_CX&q=...
++ https://api.specstream.ai/customsearch/v1?key=SPECSTREAM_KEY&q=...
+```
+
+- `cx` is optional: it is accepted and not used, so old URLs keep working.
+- $1 per 1,000 searches, against Google's $5 per 1,000, with no 10,000 a day cap.
+- `/customsearch/v1/siterestrict` works too. The key goes in `key=`, in `X-Goog-Api-Key` or as a Bearer token.
+
+Guide: [specstream.ai/migrate/google-custom-search](https://specstream.ai/migrate/google-custom-search). Rewrite your URLs in the browser: [specstream.ai/tools/google-cse-migrator](https://specstream.ai/tools/google-cse-migrator).
+
+## Plans
+
+Pay as you go at list price ($1 per 1,000 fast searches, $0.80 per 1,000 pages), or take a monthly credit plan for higher rate limits and invoice receipts. Cancel anytime.
+
+| Plan | Monthly credit | Fast searches it covers | Search API rate limit |
+| --- | --- | --- | --- |
+| Starter | $49 | 49,000 | 1,000 RPM (3,000 RPM fast) |
+| Growth | $199 | 199,000 | 2,000 RPM (6,000 RPM fast) |
+| Scale | $499 | 499,000 | 5,000 RPM (10,000 RPM fast) |
+
+Details: [specstream.ai/pricing](https://specstream.ai/pricing). Partners earn 30% of every payment from each account they refer, for 12 months: [specstream.ai/partners](https://specstream.ai/partners).
+
+## Quick start
+
 Search:
 
 ```sh
@@ -132,7 +177,7 @@ exa = Exa(api_key=os.environ["SPECSTREAM_API_KEY"], base_url="https://api.specst
 
 - A call that names no result count returns 10 results, at $0.001 on the fast search. Brave's own default is 20: send `count=20` for 20 results at $0.0022.
 - A Firecrawl `/v2/scrape` call is one Extract API page at $0.0008. The Firecrawl JavaScript SDK works with this address. The Firecrawl Python SDK takes the host root: `Firecrawl(api_key=..., api_url="https://api.specstream.ai")`.
-- Each route's request and reply fields: [specstream.ai/agents.md](https://specstream.ai/agents.md). Create a key under **Agents & API** at [specstream.ai/workspace](https://specstream.ai/workspace). New accounts start with $10 of credit, no card.
+- Each route's request and reply fields: [specstream.ai/agents.md](https://specstream.ai/agents.md). Create a key under **Agents & API** at [specstream.ai/workspace](https://specstream.ai/workspace). New accounts start with $2 of credit, no card.
 
 ![A request, its price, and the rows with their sources](assets/readme-demo.gif)
 
@@ -193,7 +238,7 @@ The MCP server is `https://api.specstream.ai/mcp` (Streamable HTTP). Your agent 
 
 Clients that support MCP sign-in can connect without a key. Each guide at [specstream.ai/docs/mcp](https://specstream.ai/docs/mcp) shows the current steps.
 
-New accounts start with $10 of credit, no card.
+New accounts start with $2 of credit, enough for 2,000 fast searches, no card.
 
 ### Claude
 

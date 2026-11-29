@@ -17,7 +17,7 @@ tessl install specstream/search-web
 
 ## Sign in
 
-The first call opens SpecStream's sign-in page in your browser, where you sign in or create an account. There is no key to paste. A new account gets $10 of credit with no card.
+The first call opens SpecStream's sign-in page in your browser, where you sign in or create an account. There is no key to paste. A new account gets $2 of credit with no card.
 
 ## Prices
 

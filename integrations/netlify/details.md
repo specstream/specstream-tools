@@ -13,7 +13,7 @@ The extension does not add functions or pages to your sites, and it cannot fail 
 ## Set up
 
 1. Install the extension on your team.
-2. Create an API key under Agents & API in your [SpecStream workspace](https://specstream.ai/workspace?utm_source=clouds-31). Give it the `finds:spend` scope and a spending limit. New accounts start with $10 of credit.
+2. Create an API key under Agents & API in your [SpecStream workspace](https://specstream.ai/workspace?utm_source=clouds-31). Give it the `finds:spend` scope and a spending limit. New accounts start with $2 of credit.
 3. Paste the key under **Configuration** on this page and select **Connect**.
 4. Deploy a site again so its functions get the variable.
 

@@ -5,7 +5,7 @@ description: Open a real Chromium browser on SpecStream's server and drive it st
 
 # Drive a real browser
 
-SpecStream is the live web data engine for teams and agents. Use the configured MCP server at `https://api.specstream.ai/mcp`. The connector signs in through the browser the first time. New accounts start with $10 of credit, no card.
+SpecStream is the live web data engine for teams and agents. Use the configured MCP server at `https://api.specstream.ai/mcp`. The connector signs in through the browser the first time. New accounts start with $2 of credit, no card.
 
 A browser session is a real Chromium browser that runs on SpecStream's server. You open it, send it one step at a time, read what the page shows, and close it. Use it for a page that needs a click, a form or its own scripts before the content is there. For the text of a page you can name, the `extract-pages` skill is faster and cheaper. For a question, use `search-web`.
 

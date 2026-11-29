@@ -151,5 +151,5 @@ Redirects are not followed and no proxy from the environment is used, so the key
 
 ## Pricing
 
-New accounts start with $10 of credit, no card.
+New accounts start with $2 of credit, no card.
 See [pricing](https://specstream.ai/pricing), the [API docs](https://specstream.ai/docs/api) and [source and issues](https://github.com/specstream/specstream-tools).

@@ -6,7 +6,7 @@ SpecStream tools for [Arcade](https://www.arcade.dev). [SpecStream](https://spec
 pip install arcade-specstream
 ```
 
-A free account comes with $10 of credit and needs no card: [specstream.ai](https://specstream.ai/signup). Create an API key under Agents & API in your SpecStream workspace.
+A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup). Create an API key under Agents & API in your SpecStream workspace.
 
 ## Tools
 

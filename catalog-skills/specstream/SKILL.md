@@ -20,7 +20,7 @@ SpecStream is the live web data engine for teams and agents. One platform to bui
   ```
 
 - Setup for Claude: https://specstream.ai/docs/mcp/claude
-- New accounts start with $10 of credit, no card.
+- New accounts start with $2 of credit, no card.
 - Docs: https://specstream.ai/docs. Source: https://github.com/specstream/specstream-tools
 
 ## Pick the tool

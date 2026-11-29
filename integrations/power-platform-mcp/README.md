@@ -8,7 +8,7 @@ SpecStream SAS, Narbonne, France. Support: support@specstream.ai. Documentation:
 
 ## Prerequisites
 
-- A SpecStream account. It is free to create at https://specstream.ai, and new accounts start with $10 of credit, no card.
+- A SpecStream account. It is free to create at https://specstream.ai, and new accounts start with $2 of credit, no card.
 - A SpecStream API key.
 
 ## Supported Operations

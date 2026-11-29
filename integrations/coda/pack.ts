@@ -373,7 +373,7 @@ pack.addFormula({
   description:
     "Reads the main text of a web page, PDF, Word or Excel file live with the SpecStream Extract API ($0.80 per 1,000 pages, empty pages free).",
   parameters: [
-    coda.makeParameter({ type: coda.ParameterType.String, name: "url", description: "The http or https URL to read live." }),
+    coda.makeParameter({ type: coda.ParameterType.String, name: "url", description: "The http or https URL to read live, or from SpecStream's own dated copy when a page is slow or refuses." }),
   ],
   resultType: coda.ValueType.String,
   execute: async function ([url], context) {

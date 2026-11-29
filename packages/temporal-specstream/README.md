@@ -18,7 +18,7 @@ pip install temporal-specstream
 ```
 
 It needs Python 3.11 or later and `temporalio` 1.19 or later.
-A free account comes with $10 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
+A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
 Create a key under Agents & API in the workspace and set it on the Worker as `SPECSTREAM_API_KEY`.
 
 ## Use it

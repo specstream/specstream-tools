@@ -6,7 +6,7 @@ Agents ask for data in plain words and get structured rows with a source URL for
 The container listens on `0.0.0.0:8000/mcp` (stateless Streamable HTTP, as AgentCore Runtime expects)
 and answers `GET /ping`. It forwards each MCP message to `https://api.specstream.ai/mcp` with the key
 in `SPECSTREAM_API_KEY`. Create a key under Agents & API at https://specstream.ai/workspace.
-New accounts get $10 of credit, with no card.
+New accounts get $2 of credit, with no card.
 
 ## Deploy on AgentCore Runtime
 

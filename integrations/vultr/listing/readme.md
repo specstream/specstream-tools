@@ -27,7 +27,7 @@ The app is free. You pay Vultr for the server, and SpecStream for each delivered
 | standard | $0.30 | about four minutes |
 | deep | $1.00 | about five minutes |
 
-A new SpecStream account starts with $10 of credit. A stopped or failed report is not charged.
+A new SpecStream account starts with $2 of credit. A stopped or failed report is not charged.
 
 ## What you need
 

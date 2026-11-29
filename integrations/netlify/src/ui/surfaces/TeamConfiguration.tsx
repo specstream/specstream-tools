@@ -47,7 +47,7 @@ export const TeamConfiguration = () => {
             Paste a key to make it available to every site of this team as the environment variable{" "}
             <code>SPECSTREAM_API_KEY</code>. Create a key under Agents & API in your{" "}
             <Link href="https://specstream.ai/workspace?utm_source=clouds-31">SpecStream workspace</Link>. New
-            accounts start with $10 of credit.
+            accounts start with $2 of credit.
           </p>
         )}
         <Form

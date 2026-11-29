@@ -33,6 +33,8 @@ export class SpecstreamApi implements ICredentialType {
     properties: {
       headers: {
         Authorization: "=Bearer {{$credentials.apiKey}}",
+        // Names this node in SpecStream's request log; n8n's own User-Agent does not.
+        "X-SpecStream-Client": "n8n",
       },
     },
   };

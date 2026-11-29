@@ -23,4 +23,4 @@ In Activepieces, open **Platform admin → Pieces → Install piece**, choose **
 
 ## Connect
 
-Create an API key in SpecStream under [Agents & API](https://specstream.ai/workspace/settings). New accounts get $10 of credit. Docs: https://specstream.ai/docs/api
+Create an API key in SpecStream under [Agents & API](https://specstream.ai/workspace/settings). New accounts get $2 of credit. Docs: https://specstream.ai/docs/api

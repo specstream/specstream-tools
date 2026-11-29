@@ -68,7 +68,7 @@ const entry = defineToolPlugin({
         urls: Type.Array(Type.String({ minLength: 1 }), {
           minItems: 1,
           maxItems: 20,
-          description: "1 to 20 http or https URLs to read live.",
+          description: "1 to 20 http or https URLs to read live, or from SpecStream's own dated copy when a page is slow or refuses.",
         }),
         format: Type.Optional(
           Type.Union([Type.Literal("markdown"), Type.Literal("text")], {
@@ -223,7 +223,7 @@ entry.register = (api: RegistrationApi) => {
         parameters: {
           type: "object",
           properties: {
-            url: { type: "string", description: "HTTP or HTTPS URL to read live." },
+            url: { type: "string", description: "HTTP or HTTPS URL to read live, or from SpecStream's own dated copy when a page is slow or refuses." },
             extractMode: { type: "string", enum: ["markdown", "text"], description: 'Output format ("markdown" or "text").' },
           },
           required: ["url"],

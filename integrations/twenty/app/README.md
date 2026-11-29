@@ -12,7 +12,7 @@ Fill in a company record from the live web. You say which facts you want in plai
 ## Set it up
 
 1. Install the app in your Twenty workspace.
-2. Create an API key at https://specstream.ai/workspace, under Agents & API. New accounts start with $10 of credit.
+2. Create an API key at https://specstream.ai/workspace, under Agents & API. New accounts start with $2 of credit.
 3. In the app settings, paste the key in **SpecStream API key**.
 4. Optional: change **Facts to find** (default: what the company does, number of employees, headquarters city, year founded, LinkedIn page) and **Maximum price per company** (default: $1).
 

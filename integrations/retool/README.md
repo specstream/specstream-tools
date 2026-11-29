@@ -11,7 +11,7 @@ There is nothing to deploy. Retool loads one API specification and shows each ac
 | List research reports | Lists the account's reports, newest first. | `GET /v1/research` | Free |
 | Cancel a research report | Stops a report. A cancelled report is not charged. | `POST /v1/research/{run_id}/cancel` | Free |
 
-The price is taken from the balance once, when the report is delivered. A new account starts with $10 of credit.
+The price is taken from the balance once, when the report is delivered. A new account starts with $2 of credit.
 
 ## Set up the resource
 

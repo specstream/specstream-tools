@@ -14,7 +14,7 @@ dsh plugin --profile web add @specstream/dsh-plugin
 
 For one-shot tasks, `dsh plugin --profile headless add @specstream/dsh-plugin`. On the desktop app: Settings, Plugin Market, search for SpecStream, Install.
 
-Then store your key as the credential `SPECSTREAM_API_KEY`, or export `SPECSTREAM_API_KEY` before you start `dsh`. Get one at [specstream.ai](https://specstream.ai/?utm_source=deepseek-harness); new accounts start with $10 of credit, no card.
+Then store your key as the credential `SPECSTREAM_API_KEY`, or export `SPECSTREAM_API_KEY` before you start `dsh`. Get one at [specstream.ai](https://specstream.ai/?utm_source=deepseek-harness); new accounts start with $2 of credit, no card.
 
 ## What it does
 

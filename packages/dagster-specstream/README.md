@@ -26,7 +26,7 @@ defs = Definitions(
 )
 ```
 
-A free account comes with $10 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
+A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
 
 | Method | API | Price |
 | --- | --- | --- |

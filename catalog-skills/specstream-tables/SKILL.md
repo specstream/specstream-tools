@@ -24,7 +24,7 @@ Deep Search: ask in plain words. Get every match on the live web, in structured 
   ```
 
 - Price: each delivered row costs 5 cents, 15 cents or $1, depending on what the row needs, plus 5 cents for a person's email and 15 cents for a phone number. Duplicates, rows the person already owns and rows a page contradicts are not charged.
-- New accounts start with $10 of credit, no card.
+- New accounts start with $2 of credit, no card.
 - Docs: https://specstream.ai/docs. Source: https://github.com/specstream/specstream-tools
 
 ## A new table from a request

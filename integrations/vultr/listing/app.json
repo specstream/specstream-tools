@@ -11,7 +11,7 @@
   "categories": ["AI", "Developer Tools"],
   "smallest_plan": "1 vCPU, 1 GB of memory",
   "short_description": "Ask a question and get a written report from the live web, with the page behind each cited sentence. Reports stay on your server.",
-  "price": "The app is free. A report costs $0.10 (quick), $0.30 (standard) or $1.00 (deep) on your SpecStream account. A new account starts with $10 of credit.",
+  "price": "The app is free. A report costs $0.10 (quick), $0.30 (standard) or $1.00 (deep) on your SpecStream account. A new account starts with $2 of credit.",
   "variables": [
     {
       "name": "web_pass",

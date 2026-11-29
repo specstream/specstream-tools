@@ -18,7 +18,7 @@ Create an API key under **Agents & API** in your SpecStream workspace, then add 
 
 ### Extract API
 
-**Extract Pages** returns the main text, title and published date of up to 20 URLs a call, read live (`POST /v1/extract`). It reads web pages, PDF, Word and Excel. Separate the URLs with newlines or commas, and choose Markdown or Plain Text as the Output Format.
+**Extract Pages** returns the main text, title and published date of up to 20 URLs a call, read live, or from SpecStream's own dated copy when a page is slow or refuses (`POST /v1/extract`). It reads web pages, PDF, Word and Excel. Separate the URLs with newlines or commas, and choose Markdown or Plain Text as the Output Format.
 
 ### Deep Search
 
@@ -49,7 +49,7 @@ Three importable workflows are in [`workflows/`](workflows):
 
 ## Pricing
 
-New accounts start with $10 of credit, no card. The Search API costs $5 per 1,000 searches of up to 10 results, or $1 on the fast tier. The Extract API costs $0.80 per 1,000 pages, and a page with no text is free. In Deep Search, a delivered result costs 5 cents, 15 cents or $1 depending on how many facts it carries. No result, no charge. See [pricing](https://specstream.ai/pricing).
+New accounts start with $2 of credit, no card. The Search API costs $5 per 1,000 searches of up to 10 results, or $1 on the fast tier. The Extract API costs $0.80 per 1,000 pages, and a page with no text is free. In Deep Search, a delivered result costs 5 cents, 15 cents or $1 depending on how many facts it carries. No result, no charge. See [pricing](https://specstream.ai/pricing).
 
 ## Develop
 

@@ -15,7 +15,7 @@ The page is ready about two minutes after the server starts.
 
 If you did not type a key when you deployed the server, the page asks for one.
 
-1. Create an account at [specstream.ai/workspace](https://specstream.ai/workspace?utm_source=vultr). It starts with $10 of credit.
+1. Create an account at [specstream.ai/workspace](https://specstream.ai/workspace?utm_source=vultr). It starts with $2 of credit.
 1. Copy an API key from the workspace.
 1. Paste it in the field "SpecStream API key" on the research page and select "Save the key".
 

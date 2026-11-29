@@ -2,7 +2,7 @@
 
 A one-click app for a Vultr server: a research agent that runs on the buyer's own server. The buyer asks a question on a web page or on the command line, and the agent returns a written report from the live web with the page behind each cited sentence (`POST /v1/research` on the SpecStream API, with the buyer's own API key). Every report is kept on the server.
 
-The app is free. A report costs $0.10 (quick), $0.30 (standard) or $1.00 (deep) on the buyer's SpecStream account, and a new account starts with $10 of credit.
+The app is free. A report costs $0.10 (quick), $0.30 (standard) or $1.00 (deep) on the buyer's SpecStream account, and a new account starts with $2 of credit.
 
 ## What is here
 

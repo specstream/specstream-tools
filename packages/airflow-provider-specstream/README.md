@@ -20,7 +20,7 @@ Create a connection of type **SpecStream** named `specstream_default` and put yo
 export AIRFLOW_CONN_SPECSTREAM_DEFAULT='{"conn_type": "specstream", "password": "<your API key>"}'
 ```
 
-A free account comes with $10 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
+A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
 
 ## Operators
 

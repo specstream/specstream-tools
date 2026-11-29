@@ -11,7 +11,7 @@ This package adds two actions to Automation 360. A bot or an API task uses them 
 
 ## Connect
 
-1. Sign in at [specstream.ai](https://specstream.ai) and open **Agents & API**. Create a key. A new account has $10 of credit and needs no card.
+1. Sign in at [specstream.ai](https://specstream.ai) and open **Agents & API**. Create a key. A new account has $2 of credit and needs no card.
 2. In the Control Room, open **Manage > Credentials** and keep the key in a locker.
 3. In each action, select that credential in the field **SpecStream API key**.
 

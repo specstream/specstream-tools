@@ -20,7 +20,7 @@ pip install prefect-specstream
 prefect block register -m prefect_specstream
 ```
 
-A free account comes with $10 of credit and needs no card: [specstream.ai](https://specstream.ai/signup). Create a key under Agents & API in your SpecStream workspace.
+A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup). Create a key under Agents & API in your SpecStream workspace.
 
 ## Save the key once
 
