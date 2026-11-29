@@ -1,6 +1,6 @@
 {
   "name": "@specstream/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The specstream command: web search, page reading and Deep Search from the terminal, with one key. SpecStream is first on 15 public benchmarks: $1 per 1,000 fast searches, $0.80 per 1,000 pages read. $2 free credit, no card.",
   "bin": {
     "specstream": "bin/specstream.js"

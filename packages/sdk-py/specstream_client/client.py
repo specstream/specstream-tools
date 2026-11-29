@@ -20,7 +20,7 @@ from specstream_client.families import FAMILIES
 from specstream_client.monitors import MonitorsMixin
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
-USER_AGENT = "specstream-python/1.5.1"
+USER_AGENT = "specstream-python/1.5.2"
 
 OpenFn = Callable[[urllib.request.Request, float], Any]
 

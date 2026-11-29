@@ -3,7 +3,7 @@
 // One file with no dependencies, so the npm package and the single binary (Node SEA) run the same code.
 "use strict";
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const DEFAULT_BASE_URL = "https://api.specstream.ai";
 const KEY_HELP =
   "Set SPECSTREAM_API_KEY (or pass --api-key). Create a key under Agents & API at https://specstream.ai/workspace";
