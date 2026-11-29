@@ -9,9 +9,9 @@
 class Specstream < Formula
   desc "Command-line client for SpecStream, the live web data engine"
   homepage "https://specstream.ai"
-  url "https://files.pythonhosted.org/packages/e1/3d/99769c38cae71219a0a01a2ce8abab94559be533b1269e5137f1b1b604d0/specstream_client-1.1.1-py3-none-any.whl", using: :nounzip
-  version "1.1.1"
-  sha256 "414e4f53e4e47d1e0ce6b5369454c4b0dfa2e4855880edf87142f55614cc6bd4"
+  url "https://files.pythonhosted.org/packages/60/4d/da5bd4c8d5a04fb72cb5eec651fad64f114d1ac3abe738af5a0f4763ede1/specstream_client-1.5.2-py3-none-any.whl", using: :nounzip
+  version "1.5.2"
+  sha256 "da3451015bca46eda0bc46b5518690e25e459c59ac0d4d1bf300bb56b50d132c"
   license "MIT"
 
   depends_on "python@3.12"
