@@ -1,6 +1,6 @@
 [project]
 name = "airflow-provider-specstream"
-version = "0.1.0"
+version = "0.1.1"
 description = "SpecStream for Apache Airflow: the live web data engine. Search API, Extract API and Deep Search operators and a hook."
 readme = "README.md"
 requires-python = ">=3.10"

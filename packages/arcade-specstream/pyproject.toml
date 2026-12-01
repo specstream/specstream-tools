@@ -1,6 +1,6 @@
 [project]
 name = "arcade-specstream"
-version = "0.1.0"
+version = "0.1.1"
 description = "SpecStream for Arcade: Deep Search lists from the live web with the source page of every row, plus the Search API and the Extract API."
 readme = "README.md"
 requires-python = ">=3.10,<3.14"

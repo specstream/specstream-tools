@@ -1,6 +1,6 @@
 [project]
 name = "prefect-specstream"
-version = "0.1.0"
+version = "0.1.1"
 description = "The live web data engine for Prefect: Search API ($5 per 1,000 searches of up to 10 results, $1 on the fast tier) and Extract API ($0.80 per 1,000 pages) as Prefect tasks with a credentials block."
 readme = "README.md"
 requires-python = ">=3.10"

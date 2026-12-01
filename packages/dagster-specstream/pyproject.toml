@@ -1,6 +1,6 @@
 [project]
 name = "dagster-specstream"
-version = "0.1.0"
+version = "0.1.1"
 description = "SpecStream for Dagster: the live web data engine. A resource for the Search API, the Extract API and Deep Search."
 readme = "README.md"
 requires-python = ">=3.10"
