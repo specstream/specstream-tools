@@ -18,7 +18,7 @@ credentials_for_provider:
     placeholder:
       en_US: ss_live_...
     help:
-      en_US: Create a key in SpecStream under Agents & API. New accounts get $10 of credit.
+      en_US: Create a key in SpecStream under Agents & API. New accounts get $2 of credit.
     url: https://specstream.ai/workspace/settings
 tools:
   - tools/web_search.yaml
