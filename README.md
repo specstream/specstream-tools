@@ -47,14 +47,14 @@ Google ends its Custom Search JSON API for existing customers on January 1, 2027
 
 ```diff
 - https://www.googleapis.com/customsearch/v1?key=GOOGLE_KEY&cx=YOUR_CX&q=...
-+ https://api.specstream.ai/customsearch/v1?key=SPECSTREAM_KEY&q=...
++ https://api.specstream.ai/customsearch/v1?key=SPECSTREAM_KEY&specstream_speed=fast&q=...
 ```
 
 - `cx` is optional: it is accepted and not used, so old URLs keep working.
-- $1 per 1,000 searches, against Google's $5 per 1,000, with no 10,000 a day cap.
+- `specstream_speed=fast` runs the fast search at $1 per 1,000, against Google's $5 per 1,000: 80% lower.
 - `/customsearch/v1/siterestrict` works too. The key goes in `key=`, in `X-Goog-Api-Key` or as a Bearer token.
 
-Guide: [specstream.ai/migrate/google-custom-search](https://specstream.ai/migrate/google-custom-search). Rewrite your URLs in the browser: [specstream.ai/tools/google-cse-migrator](https://specstream.ai/tools/google-cse-migrator).
+Guides for 15 stacks: [specstream.ai/migrate/google-cse](https://specstream.ai/migrate/google-cse). Rewrite your URLs in the browser: [specstream.ai/tools/google-cse-migrator](https://specstream.ai/tools/google-cse-migrator).
 
 ## Plans
 
@@ -640,6 +640,58 @@ SpecStream reads registries and official APIs, maps and directories, job boards,
 - [Agent guide](https://specstream.ai/agents.md) and [`llms.txt`](https://specstream.ai/llms.txt)
 - Support: support@specstream.ai
 - Security reports: see [SECURITY.md](SECURITY.md)
+
+## Live tools, benchmarks, and open datasets
+
+- [Google Custom Search migrator](https://specstream.ai/tools/google-cse-migrator): rewrite your Google URLs in the browser. The 15 stack guides are at [specstream.ai/migrate/google-cse](https://specstream.ai/migrate/google-cse).
+- [Subprocessor directory](https://specstream.ai/subprocessors): the sub-processor lists of SaaS and AI companies, read from each company's own trust center.
+- [Comparison pages](https://specstream.ai/vs): 15 head-to-head pages for web search APIs.
+- [Benchmarks](https://specstream.ai/benchmarks): first on 15 public boards, with every raw answer on Hugging Face.
+
+**Hugging Face datasets**, the 15 most downloaded of 37 at [huggingface.co/SpecStreamAI](https://huggingface.co/SpecStreamAI):
+
+- [benchmark-results](https://huggingface.co/datasets/SpecStreamAI/benchmark-results)
+- [us-startup-funding-rounds](https://huggingface.co/datasets/SpecStreamAI/us-startup-funding-rounds)
+- [fda-medical-device-establishments](https://huggingface.co/datasets/SpecStreamAI/fda-medical-device-establishments)
+- [h1b-perm-employers](https://huggingface.co/datasets/SpecStreamAI/h1b-perm-employers)
+- [new-trucking-companies](https://huggingface.co/datasets/SpecStreamAI/new-trucking-companies)
+- [form-d-filings](https://huggingface.co/datasets/SpecStreamAI/form-d-filings)
+- [california-nonprofits](https://huggingface.co/datasets/SpecStreamAI/california-nonprofits)
+- [private-foundations](https://huggingface.co/datasets/SpecStreamAI/private-foundations)
+- [us-new-business-registrations](https://huggingface.co/datasets/SpecStreamAI/us-new-business-registrations)
+- [saas-subprocessor-changes](https://huggingface.co/datasets/SpecStreamAI/saas-subprocessor-changes)
+- [va-federal-contract-awards](https://huggingface.co/datasets/SpecStreamAI/va-federal-contract-awards)
+- [fda-510k-device-clearances](https://huggingface.co/datasets/SpecStreamAI/fda-510k-device-clearances)
+- [us-private-funds-form-adv](https://huggingface.co/datasets/SpecStreamAI/us-private-funds-form-adv)
+- [clinical-trials-sponsors](https://huggingface.co/datasets/SpecStreamAI/clinical-trials-sponsors)
+- [new-healthcare-providers-california](https://huggingface.co/datasets/SpecStreamAI/new-healthcare-providers-california)
+
+**Kaggle datasets**, 15 of the 20 at [kaggle.com/specstream/datasets](https://www.kaggle.com/specstream/datasets):
+
+- [us-startup-funding-rounds](https://www.kaggle.com/datasets/specstream/us-startup-funding-rounds)
+- [saas-subprocessors-directory-sample](https://www.kaggle.com/datasets/specstream/saas-subprocessors-directory-sample)
+- [sec-investment-advisers-sample](https://www.kaggle.com/datasets/specstream/sec-investment-advisers-sample)
+- [us-new-business-registrations-sample](https://www.kaggle.com/datasets/specstream/us-new-business-registrations-sample)
+- [warn-act-layoff-notices-sample](https://www.kaggle.com/datasets/specstream/warn-act-layoff-notices-sample)
+- [us-public-companies-financials-sample](https://www.kaggle.com/datasets/specstream/us-public-companies-financials-sample)
+- [us-form-d-filings-sample](https://www.kaggle.com/datasets/specstream/us-form-d-filings-sample)
+- [va-federal-contract-awards-sample](https://www.kaggle.com/datasets/specstream/va-federal-contract-awards-sample)
+- [clinical-trials-sponsors-sample](https://www.kaggle.com/datasets/specstream/clinical-trials-sponsors-sample)
+- [us-private-funds-form-adv-sample](https://www.kaggle.com/datasets/specstream/us-private-funds-form-adv-sample)
+- [new-california-health-providers-npi-sample](https://www.kaggle.com/datasets/specstream/new-california-health-providers-npi-sample)
+- [global-sanctions-entities-eu-uk-us-2026](https://www.kaggle.com/datasets/specstream/global-sanctions-entities-eu-uk-us-2026)
+- [us-private-foundations-sample](https://www.kaggle.com/datasets/specstream/us-private-foundations-sample)
+- [california-nonprofits-sample](https://www.kaggle.com/datasets/specstream/california-nonprofits-sample)
+- [us-new-trucking-companies-sample](https://www.kaggle.com/datasets/specstream/us-new-trucking-companies-sample)
+
+**Kaggle notebooks:**
+
+- [Anthropic vs OpenAI in SaaS subprocessors 2026, EDA](https://www.kaggle.com/code/specstream/anthropic-vs-openai-saas-subprocessors-2026-eda)
+- [Who raised $5M this week (SEC Form D)](https://www.kaggle.com/code/specstream/who-raised-5m-this-week-sec-form-d)
+- [US SEC Form D startup funding velocity 2026](https://www.kaggle.com/code/specstream/us-sec-form-d-startup-funding-velocity-2026)
+- [US H-1B PERM top paying tech sponsors 2026](https://www.kaggle.com/code/specstream/us-h1b-perm-top-paying-tech-sponsors-2026)
+- [US commercial building permits pipeline 2026](https://www.kaggle.com/code/specstream/us-commercial-building-permits-pipeline-2026)
+- [FDA warning letters and 510(k) devices 2026](https://www.kaggle.com/code/specstream/fda-warning-letters-510k-devices-2026)
 
 ## License
 
