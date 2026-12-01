@@ -1,7 +1,7 @@
 /** The SpecStream browser-session calls the tools share: open a session, send it one step, end it. */
 
 export const BASE_URL = "https://api.specstream.ai";
-export const USER_AGENT = "@specstream/openclaw-browser-plugin/0.1.0";
+export const USER_AGENT = "@specstream/openclaw-browser-plugin/0.1.1";
 /** The API's own bounds for a session's length and for its idle wait, in seconds. */
 export const TIMEOUT_MIN_S = 60;
 export const TIMEOUT_MAX_S = 3600;

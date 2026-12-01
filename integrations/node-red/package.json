@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-specstream",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Node-RED nodes for SpecStream, the live web data engine: Search API, Extract API and research reports.",
   "keywords": [
     "node-red",

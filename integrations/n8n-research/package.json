@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-specstream-research",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Writes a research report from the live web in an n8n workflow, with the page behind each cited sentence.",
   "license": "MIT",
   "homepage": "https://specstream.ai/docs/integrations",

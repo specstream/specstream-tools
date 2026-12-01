@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
 MAX_EXTRACT_URLS = 20

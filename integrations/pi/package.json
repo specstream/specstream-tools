@@ -1,6 +1,6 @@
 {
   "name": "@specstream/pi-package",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "SpecStream for Pi. The live web data engine. One platform to build, search, extract, enrich, map, and monitor data across the entire web. Adds the SpecStream MCP server, seven agent skills and the /research command for a cited research report.",
   "type": "module",
   "keywords": [

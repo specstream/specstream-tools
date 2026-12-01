@@ -1,6 +1,6 @@
 {
   "name": "@specstream/openclaw-browser-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A real Chromium browser in the cloud for OpenClaw agents: open pages, click, type, read and take screenshots with SpecStream browser sessions.",
   "type": "module",
   "files": [

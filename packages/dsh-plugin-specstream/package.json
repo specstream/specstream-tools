@@ -1,6 +1,6 @@
 {
   "name": "@specstream/dsh-plugin",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "SpecStream for DeepSeek Harness: the web_search tool answers from SpecStream, the live web data engine, with a source URL on every result, and the specstream_research tool writes a research report with the page behind each cited sentence.",
   "type": "module",
   "main": "./src/index.js",

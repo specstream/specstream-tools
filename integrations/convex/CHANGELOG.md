@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- README: new accounts start with $2 of credit.
+
 ## 0.4.0
 
 - Browser sessions: `openBrowser`, `browserStep`, `browserSession` and `closeBrowser` on the component and on `SpecStreamClient` (`POST /v1/browser/sessions`, $0.10 an hour by the second, $0.001 a step). Opening sends an Idempotency-Key, so a retried call opens one browser. `connect_url` is returned only with `includeConnectUrl`.

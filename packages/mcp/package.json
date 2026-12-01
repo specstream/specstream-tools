@@ -1,0 +1,37 @@
+{
+  "name": "@specstream/mcp",
+  "version": "1.0.0",
+  "description": "MCP stdio proxy for SpecStream, the live web data engine (#1 across 15 public benchmarks): Search API, Extract API, and Deep Search with source URLs on every row. $2 free credit, no card.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "specstream-mcp": "./bin/specstream-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "tools.json",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://specstream.ai/docs/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/specstream/specstream-tools.git",
+    "directory": "packages/mcp"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "specstream",
+    "web-search",
+    "extract",
+    "deep-search",
+    "ai-agents",
+    "live-web-data"
+  ]
+}

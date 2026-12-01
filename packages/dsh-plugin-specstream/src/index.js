@@ -21,7 +21,7 @@ export const inject = ['web', 'tools']
 export const PROVIDER_ID = 'specstream'
 export const DEFAULT_BASE_URL = 'https://api.specstream.ai'
 export const DEFAULT_KEY_REF = 'SPECSTREAM_API_KEY'
-export const USER_AGENT = '@specstream/dsh-plugin/0.3.0'
+export const USER_AGENT = '@specstream/dsh-plugin/0.3.1'
 /** One search of up to 10 results is one charged search. */
 export const MAX_NUM = 10
 export const RESEARCH_TOOL = 'specstream_research'

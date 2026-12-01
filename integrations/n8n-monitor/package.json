@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-specstream-monitor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Starts an n8n workflow when a SpecStream monitor finds new or changed records on the live web.",
   "license": "MIT",
   "homepage": "https://specstream.ai/docs/integrations",
