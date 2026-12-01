@@ -35,7 +35,7 @@ HOST = "0.0.0.0"
 PORT = 8000
 PATH = "/mcp"
 MAX_BODY = 4 * 1024 * 1024
-CLIENT_INFO = {"name": "specstream-agentcore", "version": "1.0.0"}
+CLIENT_INFO = {"name": "specstream-agentcore", "version": "1.0.1"}
 
 
 class Upstream:

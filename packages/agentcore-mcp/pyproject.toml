@@ -1,6 +1,6 @@
 [project]
 name = "specstream-agentcore-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "SpecStream's MCP server packaged for Amazon Bedrock AgentCore Runtime."
 readme = "README.md"
 requires-python = ">=3.12"
