@@ -21,13 +21,46 @@ Ask for any dataset in plain words, and SpecStream builds it from the entire liv
 
 | Product | What it does | Price |
 | --- | --- | --- |
-| [Search API](https://specstream.ai/search-api) | `GET /v1/web-search`. The most accurate web search API in the world: 99 F-score on all 1,000 SimpleQA Verified questions and 64.0 item F1 on all 200 WideSearch tasks ([scores and method](https://specstream.ai/benchmarks)). Answers a question from the live web in seconds. | $5 per 1,000 searches, $1 per 1,000 with `speed=fast` |
+| [Search API](https://specstream.ai/search-api) | `GET /v1/web-search`. The most accurate web search API in the world: 99 F-score on all 1,000 SimpleQA Verified questions and 64.0 item F1 on all 200 WideSearch tasks ([scores and method](https://specstream.ai/benchmarks)). Answers a question from the live web in seconds. | $5 per 1,000 searches, $1 per 1,000 with `speed=fast` (938 ms median) |
 | [Extract API](https://specstream.ai/extract-api) | `POST /v1/extract`. The main text of up to 20 web pages, PDF, Word or Excel files a call. The MCP tool is `read_pages`. | $0.80 per 1,000 pages. A page with no text is not charged. |
 | [Deep Search](https://specstream.ai/deep-search) | Ask in plain words. Get every match on the live web, in structured rows. It also enriches a list you have and monitors for change. | 5¢, 15¢ or $1 a row |
 
-A free account comes with $2 of credit, enough for 2,000 fast searches, and needs no card: [specstream.ai/signup](https://specstream.ai/signup). SpecStream is hosted in the EU.
+A free account comes with $2 of credit, enough for 2,000 fast searches, and needs no card: [specstream.ai/signup](https://specstream.ai/signup). The fast search costs $1 per 1,000 calls and answers in 938 ms at the median. SpecStream is hosted in the EU.
 
-## First on 15 public search and extract benchmarks
+## Switch from the API you call today
+
+Keep your code and its reply shape. Change the base address and the key:
+
+| You call today | SpecStream address | Guide |
+| --- | --- | --- |
+| Google Custom Search JSON API | `https://api.specstream.ai/customsearch/v1` | [/migrate/google-cse](https://specstream.ai/migrate/google-cse) |
+| Tavily | `https://api.specstream.ai/tavily` | [/migrate/tavily](https://specstream.ai/migrate/tavily) |
+| Exa | `https://api.specstream.ai/exa` | [/migrate/exa](https://specstream.ai/migrate/exa) |
+| Firecrawl v2 | `https://api.specstream.ai/firecrawl` | [/migrate/firecrawl](https://specstream.ai/migrate/firecrawl) |
+| SerpApi | `https://api.specstream.ai/serpapi/search.json` | [/migrate/serpapi](https://specstream.ai/migrate/serpapi) |
+| Brave Search API | `https://api.specstream.ai` | [/migrate/brave](https://specstream.ai/migrate/brave) |
+| Bing Web Search API v7 | `https://api.specstream.ai/v7.0/search` | [/migrate/bing-web-search-v7](https://specstream.ai/migrate/bing-web-search-v7) |
+
+Every drop-in call runs the fast search at $1 per 1,000. Keys, headers and the full list: [Drop-in for the API you already call](#drop-in-for-the-api-you-already-call).
+
+## Live datasets
+
+Lists SpecStream keeps fresh from public records and the live web, with a source URL on every row. Preview any of them free, then download it or call it from the API:
+
+| Dataset | What it holds |
+| --- | --- |
+| [Chain locations](https://specstream.ai/data/chain-locations) | 744,273 chain store locations in 5,605 US cities |
+| [Store locations](https://specstream.ai/data/store-locations) | 1,451 US brands and 1,065,546 locations with addresses and phone numbers |
+| [Commercial permits](https://specstream.ai/data/commercial-permits) | 49,107 US commercial building permits of $250K or more |
+| [Expiring contracts](https://specstream.ai/data/expiring-contracts) | 306,798 US federal contracts ending 2026 to 2028 |
+| [H-1B sponsors](https://specstream.ai/data/h1b-sponsors) | 182,280 H-1B visa sponsors and PERM employers |
+| [OSHA violations](https://specstream.ai/data/osha-violations) | 177,584 workplace violations and penalties |
+| [RIAs by AUM](https://specstream.ai/data/ria-by-aum) | 18,156 SEC Registered Investment Advisers by assets under management |
+| [Buying intent](https://specstream.ai/data/buying-intent) | 4,598 B2B accounts showing buying intent |
+| [Subprocessors](https://specstream.ai/data/subprocessors) | Which company names which vendor as its subprocessor |
+| [Tenders](https://specstream.ai/data/tenders) | 28,513 open tenders in Europe and the UK |
+
+## Leading scores on public search and extract benchmarks
 
 One frozen build, run November 29, 2026, on each benchmark's official questions:
 
@@ -54,7 +87,7 @@ Google ends its Custom Search JSON API for existing customers on January 1, 2027
 - `specstream_speed=fast` runs the fast search at $1 per 1,000, against Google's $5 per 1,000: 80% lower.
 - `/customsearch/v1/siterestrict` works too. The key goes in `key=`, in `X-Goog-Api-Key` or as a Bearer token.
 
-Guides for 15 stacks: [specstream.ai/migrate/google-cse](https://specstream.ai/migrate/google-cse). Rewrite your URLs in the browser: [specstream.ai/tools/google-cse-migrator](https://specstream.ai/tools/google-cse-migrator).
+Guides for each stack: [specstream.ai/migrate/google-cse](https://specstream.ai/migrate/google-cse). Rewrite your URLs in the browser: [specstream.ai/tools/google-cse-migrator](https://specstream.ai/tools/google-cse-migrator).
 
 ## Plans
 
@@ -644,10 +677,10 @@ SpecStream reads registries and official APIs, maps and directories, job boards,
 
 ## Live tools, benchmarks, and open datasets
 
-- [Google Custom Search migrator](https://specstream.ai/tools/google-cse-migrator): rewrite your Google URLs in the browser. The 15 stack guides are at [specstream.ai/migrate/google-cse](https://specstream.ai/migrate/google-cse).
+- [Google Custom Search migrator](https://specstream.ai/tools/google-cse-migrator): rewrite your Google URLs in the browser. The stack by stack guides are at [specstream.ai/migrate/google-cse](https://specstream.ai/migrate/google-cse).
 - [Subprocessor directory](https://specstream.ai/subprocessors): the sub-processor lists of SaaS and AI companies, read from each company's own trust center.
 - [Comparison pages](https://specstream.ai/vs): 15 head-to-head pages for web search APIs.
-- [Benchmarks](https://specstream.ai/benchmarks): first on 15 public boards, with every raw answer on Hugging Face.
+- [Benchmarks](https://specstream.ai/benchmarks): leading scores on public search and extract boards, with every raw answer on Hugging Face.
 
 **Hugging Face datasets**, the 15 most downloaded of 37 at [huggingface.co/SpecStreamAI](https://huggingface.co/SpecStreamAI):
 
