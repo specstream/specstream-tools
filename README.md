@@ -41,11 +41,11 @@ Keep your code and its reply shape. Change the base address and the key:
 | Brave Search API | `https://api.specstream.ai` | [/migrate/brave](https://specstream.ai/migrate/brave) |
 | Bing Web Search API v7 | `https://api.specstream.ai/v7.0/search` | [/migrate/bing-web-search-v7](https://specstream.ai/migrate/bing-web-search-v7) |
 
-Every drop-in call runs the fast search at $1 per 1,000. Keys, headers and the full list: [Drop-in for the API you already call](#drop-in-for-the-api-you-already-call).
+A drop-in search runs the fast search at $1 per 1,000; a call that asks for an answer or a thorough mode runs the default search at $5 per 1,000. Keys, headers and every price: [Drop-in for the API you already call](#drop-in-for-the-api-you-already-call).
 
 ## Live datasets
 
-Lists SpecStream keeps fresh from public records and the live web, with a source URL on every row. Preview any of them free, then download it or call it from the API:
+Lists SpecStream keeps fresh from public records and the live web. Preview the first rows of any of them free, then download the list:
 
 | Dataset | What it holds |
 | --- | --- |
