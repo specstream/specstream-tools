@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
 MAX_EXTRACT_URLS = 20

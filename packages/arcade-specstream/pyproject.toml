@@ -1,14 +1,14 @@
 [project]
 name = "arcade-specstream"
-version = "0.1.1"
-description = "SpecStream for Arcade: Deep Search lists from the live web with the source page of every row, plus the Search API and the Extract API."
+version = "0.1.2"
+description = "SpecStream for Arcade: Deep Search lists from the live web with the source page of every row, plus the Search API and the Extract API. Search API at $1 per 1,000 fast searches, $5 standard; Extract API at $0.80 per 1,000 pages. The same key reads the link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors, and is a drop in for Google Custom Search at $1 per 1,000. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.10,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
 maintainers = [{ name = "SpecStream", email = "support@specstream.ai" }]
-keywords = ["arcade", "arcade-ai", "arcade-mcp", "toolkit", "mcp", "specstream", "agents", "tools", "web-data", "live-web", "deep-search", "web-search", "extract", "lead-lists", "company-list"]
+keywords = ["arcade", "arcade-ai", "arcade-mcp", "toolkit", "mcp", "specstream", "agents", "tools", "web-data", "live-web", "deep-search", "web-search", "extract", "lead-lists", "company-list", "search-api", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "rag", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

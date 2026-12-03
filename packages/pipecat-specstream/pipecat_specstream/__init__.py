@@ -10,4 +10,4 @@ from pipecat_specstream._api import SpecStreamClient, SpecStreamError
 from pipecat_specstream.search import SpecStreamDeepSearch, SpecStreamResearch
 
 __all__ = ["SpecStreamClient", "SpecStreamDeepSearch", "SpecStreamError", "SpecStreamResearch"]
-__version__ = "0.2.0"
+__version__ = "0.2.1"

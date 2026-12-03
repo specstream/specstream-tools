@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
-USER_AGENT = "temporal-specstream/0.1.0"
+USER_AGENT = "temporal-specstream/0.1.1"
 KEY_HELP = (
     "Pass api_key to SpecStreamPlugin or set SPECSTREAM_API_KEY on the Worker. "
     "Create a key under Agents & API in your SpecStream workspace."

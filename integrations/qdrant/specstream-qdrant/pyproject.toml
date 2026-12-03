@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "specstream-qdrant"
-version = "0.1.0"
-description = "Load web pages read with the SpecStream Extract API, and SpecStream Deep Search lists, into a Qdrant collection."
+version = "0.1.1"
+description = "Load web pages read with the SpecStream Extract API ($0.80 per 1,000 pages), and SpecStream Deep Search lists, into a Qdrant collection. The same key reads the link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors, and is a drop in for Google Custom Search at $1 per 1,000. $2 free credit, no card."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
 requires-python = ">=3.10"
-keywords = ["qdrant", "specstream", "web data", "deep search", "extract", "web scraping", "rag", "vector database"]
+keywords = ["qdrant", "specstream", "web data", "deep search", "extract", "web scraping", "rag", "vector database", "web-search", "search-api", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",

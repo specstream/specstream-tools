@@ -9,7 +9,7 @@ import requests
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
 TIMEOUT_SECONDS = 60.0
-USER_AGENT = "griptape-specstream/0.1.0"
+USER_AGENT = "griptape-specstream/0.1.1"
 
 
 class SpecStreamError(RuntimeError):

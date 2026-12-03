@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "specstream-pinecone"
-version = "0.1.0"
-description = "Load SpecStream Deep Search lists, public records, web pages read with the Extract API and research reports into a Pinecone index."
+version = "0.1.1"
+description = "Load SpecStream Deep Search lists, public records, web pages read with the Extract API ($0.80 per 1,000 pages) and research reports into a Pinecone index. The same key reads the link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors, and is a drop in for Google Custom Search at $1 per 1,000. $2 free credit, no card."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
 requires-python = ">=3.10"
-keywords = ["pinecone", "specstream", "web data", "deep search", "public records", "extract", "web pages", "research reports", "vector database", "rag"]
+keywords = ["pinecone", "specstream", "web data", "deep search", "public records", "extract", "web pages", "research reports", "vector database", "rag", "web-search", "search-api", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",

@@ -20,7 +20,7 @@ from typing import Any
 import aiohttp
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
-USER_AGENT = "pipecat-specstream/0.2.0"
+USER_AGENT = "pipecat-specstream/0.2.1"
 FINISHED = frozenset({"completed", "partial"})
 STOPPED = frozenset({"failed", "cancelled", "canceled", "expired"})
 # Fields every row carries; a column with the same name is renamed so it can't overwrite them.

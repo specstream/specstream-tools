@@ -68,7 +68,7 @@ def test_a_ceiling_under_the_quick_price_is_refused():
 
 def test_the_package_exports_the_class_at_one_version():
     assert pipecat_specstream.SpecStreamResearch is SpecStreamResearch
-    assert pipecat_specstream.__version__ == "0.2.0"
+    assert pipecat_specstream.__version__ == "0.2.1"
 
 
 async def test_research_price_calls_nothing():

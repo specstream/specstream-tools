@@ -1,13 +1,13 @@
 [project]
 name = "pipecat-specstream"
-version = "0.2.0"
-description = "SpecStream for Pipecat agents: live web search, page reading, Deep Search lists and research reports as function-calling tools."
+version = "0.2.1"
+description = "SpecStream for Pipecat voice agents: live web search, page reading, Deep Search lists and research reports as function calling tools. Search API at $1 per 1,000 fast searches, $5 standard; Extract API at $0.80 per 1,000 pages. The same key reads the link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors, and is a drop in for Google Custom Search at $1 per 1,000. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-2-Clause"
 license-files = ["LICENSE"]
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
-keywords = ["pipecat", "voice-agents", "specstream", "web-search", "search-api", "extract-api", "deep-search", "live-web", "function-calling"]
+keywords = ["pipecat", "voice-agents", "specstream", "web-search", "search-api", "extract-api", "deep-search", "live-web", "function-calling", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "extract", "rag", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

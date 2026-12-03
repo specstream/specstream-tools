@@ -1,13 +1,13 @@
 [project]
 name = "gptme-specstream"
-version = "0.1.0"
-description = "SpecStream for gptme: a plugin with live web search (Search API, $5 per 1,000 searches of up to 10 results) and page reading (Extract API, $0.80 per 1,000 pages)."
+version = "0.1.1"
+description = "SpecStream for gptme: a plugin with live web search and page reading. Search API at $1 per 1,000 fast searches, $5 standard; Extract API at $0.80 per 1,000 pages. The same key reads the link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors, and is a drop in for Google Custom Search at $1 per 1,000. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
-keywords = ["gptme", "gptme-plugin", "specstream", "agents", "tools", "web-search", "search-api", "extract-api", "web-data", "live-web"]
+keywords = ["gptme", "gptme-plugin", "specstream", "agents", "tools", "web-search", "search-api", "extract-api", "web-data", "live-web", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "extract", "rag", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
