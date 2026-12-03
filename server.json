@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.specstream/specstream",
   "title": "SpecStream",
-  "description": "The live web data engine for teams and agents: Search API, Extract API, Deep Search, and monitors.",
-  "version": "1.3.5",
+  "description": "The live web data engine: Search API, Extract API, Deep Search, monitors, Link Graph and EU DORA.",
+  "version": "1.4.0",
   "websiteUrl": "https://specstream.ai",
   "remotes": [
     {

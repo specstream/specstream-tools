@@ -3,7 +3,7 @@
 // One file with no dependencies, so the npm package and the single binary (Node SEA) run the same code.
 "use strict";
 
-const VERSION = "0.2.2";
+const VERSION = "0.3.0";
 const DEFAULT_BASE_URL = "https://api.specstream.ai";
 const KEY_HELP =
   "Set SPECSTREAM_API_KEY (or pass --api-key). Create a key under Agents & API at https://specstream.ai/workspace";
@@ -26,6 +26,11 @@ Usage:
       --key <text>      your own request key; a retry with the same key never pays twice
   specstream deep status <find_id>           progress of a run
   specstream deep rows <find_id> [--all]     the results, one JSON object per line
+  specstream authority <domain[,domain2,...]>   Link Graph: domain authority, global rank and link counts
+  specstream backlinks <domain or page URL>     Link Graph: referring domains and linking pages
+      --limit <n>       how many rows (default 50, at most 100)
+  specstream dora <vendor domain>               EU DORA: the vendor's fourth party subprocessors as RoI rows
+      --csv             print the B_05.01/B_05.02 Register of Information CSV
 
 Options for every command:
   --json                print the API's JSON instead of text
@@ -40,7 +45,7 @@ ${KEY_HELP}
 const VALUE_FLAGS = new Set([
   "num", "country", "language", "format", "results", "max-cents", "key", "api-key", "base-url", "limit",
 ]);
-const SWITCHES = new Set(["fast", "news", "passages", "compact", "json", "all", "help", "version"]);
+const SWITCHES = new Set(["fast", "news", "passages", "compact", "json", "all", "help", "version", "csv"]);
 
 class Usage extends Error {}
 class ApiError extends Error {
@@ -102,7 +107,34 @@ function errorText(status, parsed) {
 function makeApi({ apiKey, baseUrl, fetchFn }) {
   const base = baseUrl.replace(/\/+$/, "");
   const token = apiKey.toLowerCase().startsWith("bearer ") ? apiKey : `Bearer ${apiKey}`;
-  return async function call(method, path, body) {
+  async function call(method, path, body) {
+    const { response, text } = await send(method, path, body);
+    let parsed = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      if (response.ok) throw new ApiError(`${method} ${path} did not answer JSON`, response.status);
+    }
+    if (!response.ok) throw new ApiError(errorText(response.status, parsed), response.status);
+    const data = parsed && typeof parsed === "object" ? parsed.data : null;
+    if (!parsed || parsed.error != null || !data || typeof data !== "object")
+      throw new ApiError(`${method} ${path} answered without data`, response.status);
+    return data;
+  }
+  /** The answer's text as sent, for routes that answer without the data envelope (CSV, DORA). */
+  call.raw = async function raw(method, path, body) {
+    const { response, text } = await send(method, path, body);
+    if (!response.ok) {
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {}
+      throw new ApiError(errorText(response.status, parsed), response.status);
+    }
+    return text;
+  };
+  return call;
+  async function send(method, path, body) {
     let response;
     let text;
     try {
@@ -123,18 +155,8 @@ function makeApi({ apiKey, baseUrl, fetchFn }) {
     } catch (error) {
       throw new ApiError(`Could not reach ${base}: ${(error && error.message) || error}`, null);
     }
-    let parsed = null;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      if (response.ok) throw new ApiError(`${method} ${path} did not answer JSON`, response.status);
-    }
-    if (!response.ok) throw new ApiError(errorText(response.status, parsed), response.status);
-    const data = parsed && typeof parsed === "object" ? parsed.data : null;
-    if (!parsed || parsed.error != null || !data || typeof data !== "object")
-      throw new ApiError(`${method} ${path} answered without data`, response.status);
-    return data;
-  };
+    return { response, text };
+  }
 }
 
 function dollars(cents) {
@@ -283,7 +305,88 @@ async function deepApprove(ctx, words, flags) {
   return 0;
 }
 
-const COMMANDS = { search, read, extract: read, deep };
+
+function oneDomain(words, usage) {
+  if (words.length !== 1 || !words[0].trim()) throw new Usage(usage);
+  return words[0].trim();
+}
+
+const count = (n) => Number(n || 0).toLocaleString("en-US");
+
+async function authority(ctx, words, flags) {
+  const domains = words.join(",").split(",").map((d) => d.trim()).filter(Boolean);
+  if (!domains.length) throw new Usage("Give one or more domains: specstream authority stripe.com,adyen.com");
+  if (domains.length > 100) throw new Usage("One call checks up to 100 domains");
+  const data = await ctx.api("GET", "/v1/authority?" + new URLSearchParams({ domains: domains.join(",") }));
+  if (flags.json) return ctx.json(data);
+  const rows = Array.isArray(data.results) ? data.results : [];
+  for (const row of rows) {
+    if (!row.known) {
+      ctx.out(`${row.domain}  not in the link graph`);
+      continue;
+    }
+    const rank = row.global_rank ? "#" + count(row.global_rank) : "unranked";
+    ctx.out(
+      `${row.domain}  authority ${row.domain_authority}  rank ${rank}  ` +
+        `${count(row.referring_domains)} referring domains  ${count(row.outbound_hosts)} outbound hosts`,
+    );
+  }
+  if (!rows.length) ctx.err("No results.");
+  return 0;
+}
+
+async function backlinks(ctx, words, flags) {
+  const target = oneDomain(words, "Give one domain or page URL: specstream backlinks stripe.com --limit 20");
+  const limit = wholeNumber(flags, "limit", 50, 1, 100);
+  const data = await ctx.api("GET", "/v1/backlinks?" + new URLSearchParams({ target, limit: String(limit) }));
+  if (flags.json) return ctx.json(data);
+  const counts = data.counts || {};
+  if (counts.referring_domains !== undefined)
+    ctx.out(
+      `${data.target || target}: ${count(counts.referring_domains)} referring domains, ` +
+        `${count(counts.referring_pages)} referring pages`,
+    );
+  const domains = Array.isArray(data.referring_domains) ? data.referring_domains : [];
+  domains.forEach((row, index) => {
+    const pages = row.pages_to_target ? `  ${count(row.pages_to_target)} linking pages` : "";
+    ctx.out(`${index + 1}. ${row.domain}  authority ${row.domain_authority}${pages}`);
+  });
+  // A page target answers its linking pages; an outbound call answers hosts.
+  const links = !domains.length && Array.isArray(data.links) ? data.links : [];
+  links.forEach((row, index) => ctx.out(`${index + 1}. ${row.url}${row.title ? "  " + row.title : ""}`));
+  const hosts = !domains.length && Array.isArray(data.hosts) ? data.hosts : [];
+  hosts.forEach((row, index) => ctx.out(`${index + 1}. ${row.host}  ${count(row.pages)} pages`));
+  if (!domains.length && !links.length && !hosts.length) ctx.err("No backlinks found.");
+  return 0;
+}
+
+async function dora(ctx, words, flags) {
+  const domain = oneDomain(words, "Give one vendor domain: specstream dora stripe.com [--csv]");
+  const format = flags.csv ? "roi_csv" : "json";
+  const text = await ctx.api.raw("GET", "/v1/data/dora/subprocessors?" + new URLSearchParams({ domain, format }));
+  if (flags.csv) return ctx.out(text.replace(/\n$/, "")), 0;
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new ApiError("The DORA answer was not JSON", null);
+  }
+  if (flags.json) return ctx.json(data);
+  const provider = data.provider || {};
+  const lei = provider.provider_lei ? `  LEI ${provider.provider_lei}` : "";
+  const country = provider.provider_country ? `  ${provider.provider_country}` : "";
+  ctx.out(`${provider.provider_legal_name || domain}${lei}${country}: ${data.subprocessors_count} subprocessors`);
+  (Array.isArray(data.rows) ? data.rows : []).forEach((row, index) => {
+    const subLei = row.subprocessor_lei ? `  LEI ${row.subprocessor_lei}` : "";
+    const where = row.processing_countries ? `  ${row.processing_countries}` : "";
+    ctx.out(`${index + 1}. ${row.subprocessor_name}${subLei}${where}`);
+    if (row.service_scope) ctx.out(`   ${row.service_scope}`);
+  });
+  if (data.billing && data.billing.price_usd) ctx.err(`$${data.billing.price_usd} charged`);
+  return 0;
+}
+
+const COMMANDS = { search, read, extract: read, deep, authority, backlinks, dora };
 
 /** Runs one command and returns the exit code. Everything outside (network, streams, key) comes in by `io`. */
 async function main(argv, io = {}) {

@@ -20,7 +20,7 @@ from specstream_client.families import FAMILIES
 from specstream_client.monitors import MonitorsMixin
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
-USER_AGENT = "specstream-python/1.5.3"
+USER_AGENT = "specstream-python/1.6.0"
 
 OpenFn = Callable[[urllib.request.Request, float], Any]
 
@@ -1870,6 +1870,62 @@ class Client(MonitorsMixin, BrowserMixin):
     def families(self) -> tuple[str, ...]:
         return FAMILIES
 
+    # Link Graph: domain authority, backlinks, anchor texts and site intelligence from the web
+    # link graph, each a single metered GET.
+
+    def authority(self, domains: str | list[str] | tuple[str, ...]) -> dict[str, Any]:
+        """Domain authority, global rank and link counts for 1 to 100 domains."""
+        items = [domains] if isinstance(domains, str) else list(domains)
+        cleaned = [d.strip() for item in items for d in str(item).split(",") if d.strip()]
+        if not cleaned:
+            raise ValueError("authority needs at least one domain")
+        return self._request("GET", "/v1/authority?" + urlencode({"domains": ",".join(cleaned)}), None)
+
+    def backlinks(
+        self,
+        domain: str,
+        *,
+        limit: int = 50,
+        offset: int | None = None,
+        mode: str | None = None,
+        direction: str | None = None,
+        per_site: int | None = None,
+        sort: str | None = None,
+    ) -> dict[str, Any]:
+        """Referring domains and linking pages for a domain or page URL."""
+        query: dict[str, Any] = {"target": _target(domain), "limit": limit}
+        extra = {"offset": offset, "mode": mode, "direction": direction, "per_site": per_site, "sort": sort}
+        query.update({k: v for k, v in extra.items() if v is not None})
+        return self._request("GET", "/v1/backlinks?" + urlencode(query), None)
+
+    def anchors(self, domain: str, *, limit: int = 50) -> dict[str, Any]:
+        """Link anchor texts and most linked pages for a domain or page URL."""
+        query = urlencode({"target": _target(domain), "limit": limit})
+        return self._request("GET", "/v1/anchors?" + query, None)
+
+    def site_intel(self, domain: str) -> dict[str, Any]:
+        """Authority, rank, profile, contacts, schema items, outbound hosts and anchors in one call."""
+        return self._request("GET", "/v1/site-intel?" + urlencode({"domain": _target(domain)}), None)
+
+    def dora_subprocessors(self, domain: str, *, format: str = "json") -> dict[str, Any] | str:
+        """EU DORA Register of Information rows for one ICT vendor's fourth parties.
+
+        ``format="json"`` returns the answer object (provider, columns, rows, billing);
+        ``format="roi_csv"`` (or ``"csv"``) returns the B_05.01/B_05.02 CSV text.
+        """
+        fmt = "roi_csv" if format.strip().lower() in ("csv", "roi_csv") else format.strip().lower()
+        path = "/v1/data/dora/subprocessors?" + urlencode({"domain": _target(domain), "format": fmt})
+        status, text = self._transport("GET", path, None)
+        if fmt == "roi_csv":
+            return text
+        try:
+            loaded = json.loads(text)
+        except ValueError as exc:
+            raise SpecstreamError(f"GET {path} returned invalid JSON", status=status, body=text) from exc
+        if not isinstance(loaded, dict) or loaded.get("ok") is False:
+            raise SpecstreamError(f"GET {path} failed", status=status, body=loaded)
+        return cast(dict[str, Any], loaded)
+
     def _headers(self) -> dict[str, str]:
         token = self.api_key
         auth = token if token.lower().startswith("bearer ") else f"Bearer {token}"
@@ -1881,6 +1937,30 @@ class Client(MonitorsMixin, BrowserMixin):
         }
 
     def _request(self, method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
+        status, text = self._transport(method, path, body)
+        try:
+            loaded = json.loads(text)
+        except ValueError as exc:
+            raise SpecstreamError(
+                f"{method} {path} returned invalid JSON", status=status, body=text
+            ) from exc
+        if not 200 <= status < 300:
+            raise SpecstreamError(
+                f"{method} {path} failed with HTTP {status}", status=status, body=loaded
+            )
+        if not isinstance(loaded, dict):
+            raise SpecstreamError(
+                f"{method} {path} returned non-object JSON", status=status, body=loaded
+            )
+        if loaded.get("error") is not None or not isinstance(loaded.get("data"), dict):
+            raise SpecstreamError(
+                f"{method} {path} returned an invalid success envelope",
+                status=status,
+                body=loaded,
+            )
+        return cast(dict[str, Any], loaded["data"])
+
+    def _transport(self, method: str, path: str, body: dict[str, Any] | None) -> tuple[int, str]:
         url = urljoin(self.base_url, path.lstrip("/"))
         payload = None if body is None else json.dumps(body, separators=(",", ":")).encode("utf-8")
         req = urllib.request.Request(url, data=payload, method=method, headers=self._headers())
@@ -1910,27 +1990,14 @@ class Client(MonitorsMixin, BrowserMixin):
             ) from exc
         except (urllib.error.URLError, OSError) as exc:
             raise SpecstreamError(f"{method} {path} transport failed") from exc
-        try:
-            loaded = json.loads(text)
-        except ValueError as exc:
-            raise SpecstreamError(
-                f"{method} {path} returned invalid JSON", status=status, body=text
-            ) from exc
-        if not 200 <= status < 300:
-            raise SpecstreamError(
-                f"{method} {path} failed with HTTP {status}", status=status, body=loaded
-            )
-        if not isinstance(loaded, dict):
-            raise SpecstreamError(
-                f"{method} {path} returned non-object JSON", status=status, body=loaded
-            )
-        if loaded.get("error") is not None or not isinstance(loaded.get("data"), dict):
-            raise SpecstreamError(
-                f"{method} {path} returned an invalid success envelope",
-                status=status,
-                body=loaded,
-            )
-        return cast(dict[str, Any], loaded["data"])
+        return status, text
+
+
+def _target(domain: str) -> str:
+    value = str(domain or "").strip()
+    if not value:
+        raise ValueError("a domain is required")
+    return value
 
 
 __all__ = [

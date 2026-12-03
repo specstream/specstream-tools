@@ -88,6 +88,35 @@ export type ClientOptions = {
 
 export type JsonMap = Record<string, unknown>;
 
+export interface BacklinksOptions {
+  limit?: number;
+  offset?: number;
+  mode?: "domains" | "pages";
+  direction?: "inbound" | "outbound";
+  per_site?: number;
+  sort?: "authority" | "outside";
+}
+
+export type DoraFormat = "json" | "csv" | "roi_csv";
+
+export interface DoraSubprocessors {
+  ok: true;
+  regulation: string;
+  templates: string[];
+  provider: JsonMap;
+  subprocessors_count: number;
+  columns: string[];
+  rows: JsonMap[];
+  billing: { charged_cents: number; price_usd: string; balance_cents?: number | null };
+  [key: string]: unknown;
+}
+
+function linkTarget(domain: string): string {
+  const value = String(domain ?? "").trim();
+  if (!value) throw new TypeError("a domain is required");
+  return value;
+}
+
 export class Client {
   readonly apiKey: string;
   readonly baseUrl: string;
@@ -1330,6 +1359,61 @@ export class Client {
   }
   // END GENERATED LIFECYCLE
 
+  // Link Graph: domain authority, backlinks, anchor texts and site intelligence from the web
+  // link graph, each one metered GET.
+
+  /** Domain authority, global rank and link counts for 1 to 100 domains. */
+  authority(domains: string | readonly string[]): Promise<JsonMap> {
+    const items = typeof domains === "string" ? [domains] : [...domains];
+    const cleaned = items.flatMap((item) => String(item).split(",")).map((d) => d.trim()).filter(Boolean);
+    if (cleaned.length === 0) throw new TypeError("authority needs at least one domain");
+    return this.request("GET", "/v1/authority?" + new URLSearchParams({ domains: cleaned.join(",") }));
+  }
+
+  /** Referring domains and linking pages for a domain or page URL. */
+  backlinks(domain: string, opts: BacklinksOptions = {}): Promise<JsonMap> {
+    const query: Record<string, string> = { target: linkTarget(domain), limit: String(opts.limit ?? 50) };
+    for (const key of ["offset", "mode", "direction", "per_site", "sort"] as const) {
+      const value = opts[key];
+      if (value !== undefined) query[key] = String(value);
+    }
+    return this.request("GET", "/v1/backlinks?" + new URLSearchParams(query));
+  }
+
+  /** Link anchor texts and most linked pages for a domain or page URL. */
+  anchors(domain: string, opts: { limit?: number } = {}): Promise<JsonMap> {
+    const query = new URLSearchParams({ target: linkTarget(domain), limit: String(opts.limit ?? 50) });
+    return this.request("GET", "/v1/anchors?" + query);
+  }
+
+  /** Authority, rank, profile, contacts, schema items, outbound hosts and anchors in one call. */
+  siteIntel(domain: string): Promise<JsonMap> {
+    return this.request("GET", "/v1/site-intel?" + new URLSearchParams({ domain: linkTarget(domain) }));
+  }
+
+  /**
+   * EU DORA Register of Information rows (B_05.01, B_05.02) for one ICT vendor's fourth parties.
+   * `format: "json"` (default) returns the answer object; `"csv"` or `"roi_csv"` returns CSV text.
+   */
+  doraSubprocessors(domain: string, opts?: { format?: "json" }): Promise<DoraSubprocessors>;
+  doraSubprocessors(domain: string, opts: { format: "csv" | "roi_csv" }): Promise<string>;
+  async doraSubprocessors(domain: string, opts: { format?: DoraFormat } = {}): Promise<DoraSubprocessors | string> {
+    const fmt = opts.format === "csv" || opts.format === "roi_csv" ? "roi_csv" : "json";
+    const path = "/v1/data/dora/subprocessors?" + new URLSearchParams({ domain: linkTarget(domain), format: fmt });
+    const { response, text } = await this.transport("GET", path);
+    if (fmt === "roi_csv" && response.ok) return text;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new SpecstreamError("GET " + path + " returned invalid JSON", response.status, text);
+    }
+    if (!response.ok || !parsed || typeof parsed !== "object" || (parsed as JsonMap).ok === false) {
+      throw new SpecstreamError("GET " + path + " failed with HTTP " + response.status, response.status, parsed);
+    }
+    return parsed as DoraSubprocessors;
+  }
+
   private headers(): Record<string, string> {
     const token = this.apiKey.toLowerCase().startsWith("bearer ")
       ? this.apiKey
@@ -1338,11 +1422,32 @@ export class Client {
       Authorization: token,
       Accept: "application/json",
       "Content-Type": "application/json",
-      "User-Agent": "specstream-typescript/1.3.6",
+      "User-Agent": "specstream-typescript/1.4.0",
     };
   }
 
   private async request(method: string, path: string, body?: JsonMap): Promise<JsonMap> {
+    const { response, text } = await this.transport(method, path, body);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new SpecstreamError(method + " " + path + " returned invalid JSON", response.status, text);
+    }
+    if (!response.ok) {
+      throw new SpecstreamError(method + " " + path + " failed with HTTP " + response.status, response.status, parsed);
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new SpecstreamError(method + " " + path + " returned non-object JSON", response.status, parsed);
+    }
+    const envelope = parsed as JsonMap;
+    if (envelope.error != null || !envelope.data || typeof envelope.data !== "object" || Array.isArray(envelope.data)) {
+      throw new SpecstreamError(method + " " + path + " returned an invalid success envelope", response.status, parsed);
+    }
+    return envelope.data as JsonMap;
+  }
+
+  private async transport(method: string, path: string, body?: JsonMap): Promise<{ response: Response; text: string }> {
     const url = this.baseUrl + path;
     const send = () => this.fetchFn(url, {
       method,
@@ -1366,23 +1471,7 @@ export class Client {
     } catch (error) {
       throw new SpecstreamError(method + " " + path + " transport failed", null, error);
     }
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      throw new SpecstreamError(method + " " + path + " returned invalid JSON", response.status, text);
-    }
-    if (!response.ok) {
-      throw new SpecstreamError(method + " " + path + " failed with HTTP " + response.status, response.status, parsed);
-    }
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new SpecstreamError(method + " " + path + " returned non-object JSON", response.status, parsed);
-    }
-    const envelope = parsed as JsonMap;
-    if (envelope.error != null || !envelope.data || typeof envelope.data !== "object" || Array.isArray(envelope.data)) {
-      throw new SpecstreamError(method + " " + path + " returned an invalid success envelope", response.status, parsed);
-    }
-    return envelope.data as JsonMap;
+    return { response, text };
   }
 }
 

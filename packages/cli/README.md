@@ -27,7 +27,7 @@ No Node on the machine? Each release has one file per system, with nothing else 
 | Windows x64 | `specstream-windows-x64.exe` |
 
 ```sh
-curl -fsSL -o specstream https://github.com/specstream/specstream-tools/releases/download/cli-v0.2.2/specstream-linux-x64
+curl -fsSL -o specstream https://github.com/specstream/specstream-tools/releases/download/cli-v0.3.0/specstream-linux-x64
 chmod +x specstream
 ./specstream --version
 ```

@@ -222,3 +222,75 @@ test("the file runs as a program: --help names the three products and needs no k
   });
   for (const word of ["specstream search", "specstream read", "specstream deep", "SPECSTREAM_API_KEY"]) assert.ok(help.includes(word), word);
 });
+
+test("authority sends the domains in one GET and prints one line per domain", async () => {
+  const result = await run(["authority", "stripe.com,adyen.com", "nowhere.example"], [
+    ok({
+      count: 3,
+      results: [
+        { domain: "stripe.com", known: true, domain_authority: 91.2, global_rank: 120, referring_domains: 250000, outbound_hosts: 900 },
+        { domain: "adyen.com", known: true, domain_authority: 80, global_rank: null, referring_domains: 12, outbound_hosts: 3 },
+        { domain: "nowhere.example", known: false, domain_authority: 0, global_rank: null, referring_domains: 0, outbound_hosts: 0 },
+      ],
+    }),
+  ]);
+  assert.equal(result.code, 0);
+  assert.equal(result.calls[0].method, "GET");
+  assert.equal(result.calls[0].url, "https://api.specstream.ai/v1/authority?domains=stripe.com%2Cadyen.com%2Cnowhere.example");
+  assert.equal(
+    result.out,
+    "stripe.com  authority 91.2  rank #120  250,000 referring domains  900 outbound hosts\n" +
+      "adyen.com  authority 80  rank unranked  12 referring domains  3 outbound hosts\n" +
+      "nowhere.example  not in the link graph",
+  );
+  assert.equal((await run(["authority"])).code, 2);
+});
+
+test("backlinks sends target and limit and prints the referring domains", async () => {
+  const result = await run(["backlinks", "stripe.com", "--limit", "2"], [
+    ok({
+      target: "stripe.com",
+      counts: { referring_domains: 1200, referring_pages: 54000 },
+      referring_domains: [
+        { domain: "github.com", domain_authority: 95.1, authority_raw: 62300, pages_to_target: 40, outside_hosts: 9, pages: 900 },
+        { domain: "example.org", domain_authority: 12, authority_raw: 7800, pages_to_target: 1, outside_hosts: 2, pages: 3 },
+      ],
+    }),
+  ]);
+  assert.equal(result.code, 0);
+  assert.equal(result.calls[0].url, "https://api.specstream.ai/v1/backlinks?target=stripe.com&limit=2");
+  assert.equal(
+    result.out,
+    "stripe.com: 1,200 referring domains, 54,000 referring pages\n" +
+      "1. github.com  authority 95.1  40 linking pages\n" +
+      "2. example.org  authority 12  1 linking pages",
+  );
+  assert.equal((await run(["backlinks", "stripe.com", "--limit", "500"])).code, 2);
+});
+
+test("dora prints the vendor's subprocessors, --csv prints the RoI CSV, and not found is an error", async () => {
+  const answer = {
+    ok: true,
+    provider: { provider_legal_name: "Stripe, Inc.", provider_lei: "549300XXXX", provider_country: "US" },
+    subprocessors_count: 1,
+    rows: [{ subprocessor_name: "Amazon Web Services, Inc.", subprocessor_lei: "", processing_countries: "US, IE", service_scope: "Cloud hosting" }],
+    billing: { charged_cents: 5, price_usd: "0.05" },
+  };
+  const json = await run(["dora", "stripe.com"], [[200, answer]]);
+  assert.equal(json.code, 0);
+  assert.equal(json.calls[0].url, "https://api.specstream.ai/v1/data/dora/subprocessors?domain=stripe.com&format=json");
+  assert.equal(
+    json.out,
+    "Stripe, Inc.  LEI 549300XXXX  US: 1 subprocessors\n1. Amazon Web Services, Inc.  US, IE\n   Cloud hosting",
+  );
+  assert.match(json.err, /\$0\.05 charged/);
+
+  const csv = await run(["dora", "stripe.com", "--csv"], [[200, "provider_domain,subprocessor_name\nstripe.com,AWS\n"]]);
+  assert.equal(csv.code, 0);
+  assert.equal(csv.calls[0].url, "https://api.specstream.ai/v1/data/dora/subprocessors?domain=stripe.com&format=roi_csv");
+  assert.equal(csv.out, "provider_domain,subprocessor_name\nstripe.com,AWS");
+
+  const missing = await run(["dora", "nothing.example"], [[404, { ok: false, error: { code: "domain_not_found", message: "No published subprocessor list is tracked." } }]]);
+  assert.equal(missing.code, 1);
+  assert.match(missing.err, /HTTP 404: domain_not_found/);
+});
