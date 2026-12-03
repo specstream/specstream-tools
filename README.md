@@ -740,3 +740,5 @@ SpecStream reads registries and official APIs, maps and directories, job boards,
 ## License
 
 MIT. See [LICENSE](LICENSE). SpecStream the service is governed by its [terms](https://specstream.ai/terms).
+
+Also on [PayAPI Market](https://payapi.market/api/specstream-search-api) (x402 pay per call, 0% platform fee).
