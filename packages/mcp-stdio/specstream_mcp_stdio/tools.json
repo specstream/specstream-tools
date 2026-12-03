@@ -5837,7 +5837,7 @@
           "type": "integer"
         },
         "num": {
-          "description": "The number of results (sources) to return, 1 to 100, or 1 to 200 with images=true. Without num or page, the reply holds every result the answer read (with passages=true, the first 10 and next_page). When the first search finds fewer, SpecStream searches deeper (more engines and their next result pages) before it answers. A call of up to 10 results is $0.005; each started block of 10 more results adds $0.006 (100 results are $0.059). On the fast tier (speed=fast) a call of up to 10 results is $0.001 and each started block of 10 more adds $0.0012 (100 results are $0.0118). An image search (images=true) always runs the fast tier, so 200 images are $0.0238. A call is charged for the results it returns; a call that returns none costs nothing.",
+          "description": "The number of results (sources) to return, 1 to 100, or 1 to 200 with images=true. Without num or page, the reply holds every result the answer read (with passages=true, the first 10 and next_page). When the first search finds fewer, SpecStream searches deeper (more engines and their next result pages) before it answers. A call of up to 10 results is $0.005; each started block of 10 more results adds $0.006 (100 results are $0.059). On the fast tier (speed=fast) a call of up to 10 results is $0.001 and each started block of 10 more adds $0.0012 (100 results are $0.0118). An image search (images=true) always runs the fast tier, so 200 images are $0.0238. A call is charged for the results it returns.",
           "title": "Num",
           "maximum": 200,
           "minimum": 1,
@@ -5861,7 +5861,7 @@
           "type": "boolean"
         },
         "language": {
-          "description": "The language of the results, as a two-letter ISO 639-1 code (de). Sent to every search engine that takes a language.",
+          "description": "The language of the results, as a two-letter ISO 639-1 code (de). Sent to every search engine that takes a language. When omitted, the results are in the language the query is written in; a query whose words decide no language (apple, tesla) gets the language of country when one is sent, else English.",
           "title": "Language",
           "pattern": "^[A-Za-z]{2}$",
           "type": "string"
@@ -5949,6 +5949,33 @@
         "unlike": {
           "description": "Pages to steer away from: up to 20 page addresses, used with like.",
           "title": "Unlike",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "include_domains": {
+          "description": "Only results from these sites: up to 20 domains (apple.com), subdomains (news.nrk.no) or endings (.no), sent as a list or as one comma-separated value. Not with boost_domains.",
+          "title": "Include Domains",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "exclude_domains": {
+          "description": "No results from these sites: up to 20 domains, subdomains or endings (.no), sent as a list or as one comma-separated value.",
+          "title": "Exclude Domains",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "boost_domains": {
+          "description": "Results from these sites first: up to 20 domains (nrk.no), subdomains (news.nrk.no) or endings (.no), sent as a list or as one comma-separated value. The search also asks for these sites by name, to bring up their pages where the plain query returns none, and the other results follow. Works with speed fast and default; not with news or images.",
+          "title": "Boost Domains",
           "items": {
             "type": "string"
           },
@@ -6459,6 +6486,216 @@
           "type": "string"
         }
       }
+    }
+  },
+  {
+    "name": "check_domain_authority",
+    "title": "Check domain authority",
+    "description": "Returns domain authority (0 to 100), estimated global rank, referring domain count and outbound host count for up to 100 public domains from the web link graph. A call for 1 to 10 domains takes $0.0005 from the account's balance; 11 to 100 domains takes $0.002.",
+    "annotations": {
+      "title": "Check domain authority",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "domains": {
+          "description": "One to 100 public domain names.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Domains",
+          "type": "array"
+        }
+      },
+      "required": [
+        "domains"
+      ],
+      "title": "CheckDomainAuthorityArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_backlinks",
+    "title": "Read domain backlinks",
+    "description": "Returns inbound referring domains, top linking pages, anchor texts and authority scores for a public domain or page URL, or outbound linked hosts when direction is outbound. A call takes $0.004 from the account's balance.",
+    "annotations": {
+      "title": "Read domain backlinks",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "description": "Public domain name or page URL.",
+          "maxLength": 2048,
+          "minLength": 3,
+          "title": "Target",
+          "type": "string"
+        },
+        "mode": {
+          "default": "domains",
+          "description": "Primary result view: domains or pages.",
+          "enum": [
+            "domains",
+            "pages"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "direction": {
+          "default": "inbound",
+          "description": "Link direction: inbound or outbound.",
+          "enum": [
+            "inbound",
+            "outbound"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "limit": {
+          "default": 50,
+          "description": "Maximum rows in the answer, from 1 to 100.",
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "Number of rows to skip, from 0 to 10000.",
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "per_site": {
+          "default": 1,
+          "description": "Maximum linking pages per referring domain, 0 for unlimited.",
+          "maximum": 50,
+          "minimum": 0,
+          "title": "Per Site",
+          "type": "integer"
+        },
+        "sort": {
+          "default": "authority",
+          "description": "Referring domain sort order: authority or outside.",
+          "enum": [
+            "authority",
+            "outside"
+          ],
+          "title": "Sort",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "title": "GetBacklinksArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_anchor_texts",
+    "title": "Read anchor texts",
+    "description": "Returns the link anchor texts and most linked pages for a public domain or page URL, ordered by referring domain count. A call takes $0.003 from the account's balance.",
+    "annotations": {
+      "title": "Read anchor texts",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "description": "Public domain name or page URL.",
+          "maxLength": 2048,
+          "minLength": 3,
+          "title": "Target",
+          "type": "string"
+        },
+        "limit": {
+          "default": 50,
+          "description": "Maximum anchor texts in the answer, from 1 to 100.",
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "title": "GetAnchorTextsArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_site_intelligence",
+    "title": "Read site intelligence",
+    "description": "Returns a full domain intelligence bundle combining domain authority, global rank, site profile, published contacts, structured schema items, outbound hosts and top anchor texts in one call. A call takes $0.01 from the account's balance.",
+    "annotations": {
+      "title": "Read site intelligence",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "description": "Public domain name to inspect.",
+          "maxLength": 255,
+          "minLength": 3,
+          "title": "Domain",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain"
+      ],
+      "title": "GetSiteIntelligenceArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_dora_subprocessors",
+    "title": "Check DORA subprocessors",
+    "description": "Returns the published fourth party subprocessors of one ICT vendor domain as EU DORA Register of Information rows (templates B_05.01 and B_05.02): each subprocessor's legal name, LEI from GLEIF, country, service and processing countries, with the source list and its check date. A vendor with no tracked list returns not found and is free; a found vendor takes $0.05 from the account's balance.",
+    "annotations": {
+      "title": "Check DORA subprocessors",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "description": "Public vendor domain name, for example a payment or cloud provider.",
+          "maxLength": 255,
+          "minLength": 3,
+          "title": "Domain",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain"
+      ],
+      "title": "GetDoraSubprocessorsArgs",
+      "type": "object"
     }
   },
   {
@@ -15042,6 +15279,2315 @@
         "current_inputs": {
           "type": "array",
           "items": {}
+        }
+      }
+    }
+  },
+  {
+    "name": "open_browser",
+    "title": "Open a browser",
+    "description": "Opens a real Chromium browser on SpecStream's server and returns its session id. Drive it with the browser_ tools (browser_navigate, browser_snapshot, browser_click, browser_type, browser_take_screenshot, browser_read and the others) with that session_id, or hand its connect_url to Playwright, Puppeteer, browser-use or Stagehand. Use it for pages that need a real browser: forms, clicks, pages drawn by scripts. For the text of known pages read_pages is faster and cheaper. A page whose site opted out, whose robots.txt disallows SpecStream or that is outside allowed_domains answers blocked. The session ends at close_browser, after idle_timeout_s with no step or connection, or at timeout_s (default 300 seconds, at most 3,600). Charged $0.10 an hour by the second while it runs (at most 10¢ a session), plus $1 per 1,000 steps (0.1¢ a step). A session that fails to start is not charged.",
+    "annotations": {
+      "title": "Open a browser",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "$defs": {
+        "Viewport": {
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "default": 1280,
+              "maximum": 7680,
+              "minimum": 200,
+              "title": "Width",
+              "type": "integer",
+              "description": "The window's width in pixels."
+            },
+            "height": {
+              "default": 720,
+              "maximum": 4320,
+              "minimum": 200,
+              "title": "Height",
+              "type": "integer",
+              "description": "The window's height in pixels."
+            }
+          },
+          "title": "Viewport",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "timeout_s": {
+          "default": 300,
+          "description": "The most seconds the session runs. It ends then, connected or not.",
+          "maximum": 3600,
+          "minimum": 60,
+          "title": "Timeout S",
+          "type": "integer"
+        },
+        "idle_timeout_s": {
+          "default": 60,
+          "description": "The session ends after this many seconds with no client connected and no action. With keep_alive false, a disconnect ends it at once.",
+          "maximum": 600,
+          "minimum": 10,
+          "title": "Idle Timeout S",
+          "type": "integer"
+        },
+        "keep_alive": {
+          "default": false,
+          "description": "true keeps the session when the client disconnects, so a new client can connect, until idle_timeout_s passes. false ends it at the disconnect.",
+          "title": "Keep Alive",
+          "type": "boolean"
+        },
+        "headless": {
+          "default": true,
+          "description": "false runs the browser with a screen, for sites that act differently without one. It uses more memory.",
+          "title": "Headless",
+          "type": "boolean"
+        },
+        "viewport": {
+          "type": "object",
+          "$ref": "#/$defs/Viewport",
+          "description": "The browser window's size in pixels."
+        },
+        "allowed_domains": {
+          "description": "Hosts the browser may open, such as example.com or *.example.com. Empty allows every public host. A page outside them is refused with blocked.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Allowed Domains",
+          "type": "array"
+        },
+        "block_media": {
+          "default": false,
+          "description": "true skips images, video, audio and fonts: pages load faster and the session reads fewer bytes.",
+          "title": "Block Media",
+          "type": "boolean"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "description": "Your own labels for the session, returned as sent.",
+          "maxProperties": 32,
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "title": "McpCreateBrowserSessionArgs",
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "ended_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "connect_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actions_url": {
+          "type": "string"
+        },
+        "live_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ended_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "timeout_s": {
+          "type": "integer"
+        },
+        "idle_timeout_s": {
+          "type": "integer"
+        },
+        "keep_alive": {
+          "type": "boolean"
+        },
+        "headless": {
+          "type": "boolean"
+        },
+        "viewport": {
+          "type": "object"
+        },
+        "allowed_domains": {
+          "type": "array",
+          "items": {}
+        },
+        "block_media": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "seconds": {
+          "type": "integer"
+        },
+        "actions": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "charged_usd": {
+          "type": "number"
+        },
+        "limits": {
+          "type": "object"
+        },
+        "price": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_browser",
+    "title": "Read a browser session",
+    "description": "Reads a browser session: running or ended, why it ended, its seconds, steps, bytes and charge so far. No charge.",
+    "annotations": {
+      "title": "Read a browser session",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string",
+          "description": "The browser session's id, as the opened browser returned it."
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "title": "McpGetBrowserSessionArgs",
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "ended_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "connect_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actions_url": {
+          "type": "string"
+        },
+        "live_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ended_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "timeout_s": {
+          "type": "integer"
+        },
+        "idle_timeout_s": {
+          "type": "integer"
+        },
+        "keep_alive": {
+          "type": "boolean"
+        },
+        "headless": {
+          "type": "boolean"
+        },
+        "viewport": {
+          "type": "object"
+        },
+        "allowed_domains": {
+          "type": "array",
+          "items": {}
+        },
+        "block_media": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "seconds": {
+          "type": "integer"
+        },
+        "actions": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "charged_usd": {
+          "type": "number"
+        },
+        "limits": {
+          "type": "object"
+        },
+        "price": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "close_browser",
+    "title": "Close a browser",
+    "description": "Closes a browser session and settles its charge for the seconds it ran and its steps. Call it when the task is done: an open session is charged until it times out. Files the page downloaded stay 10 minutes. A repeat call answers the same.",
+    "annotations": {
+      "title": "Close a browser",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string",
+          "description": "The browser session's id, as the opened browser returned it."
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "title": "McpReleaseBrowserSessionArgs",
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "ended_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "connect_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actions_url": {
+          "type": "string"
+        },
+        "live_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ended_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "timeout_s": {
+          "type": "integer"
+        },
+        "idle_timeout_s": {
+          "type": "integer"
+        },
+        "keep_alive": {
+          "type": "boolean"
+        },
+        "headless": {
+          "type": "boolean"
+        },
+        "viewport": {
+          "type": "object"
+        },
+        "allowed_domains": {
+          "type": "array",
+          "items": {}
+        },
+        "block_media": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "seconds": {
+          "type": "integer"
+        },
+        "actions": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "charged_usd": {
+          "type": "number"
+        },
+        "limits": {
+          "type": "object"
+        },
+        "price": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_action",
+    "title": "Run a browser step by name",
+    "description": "Runs one step in an open browser by a Playwright MCP tool name and its arguments. The browser_ tools are the same steps with their own arguments; use this one only for a step they do not list. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Run a browser step by name",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "description": "A Playwright MCP tool name (browser_navigate, browser_snapshot, browser_click, browser_type, browser_take_screenshot and the others), or browser_read for the page's text.",
+          "pattern": "^browser_[a-z][a-z0-9_]{0,62}$",
+          "title": "Tool",
+          "type": "string"
+        },
+        "arguments": {
+          "additionalProperties": true,
+          "description": "The tool's arguments, as Playwright MCP names them. browser_read takes format: markdown (default) or text.",
+          "title": "Arguments",
+          "type": "object"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string",
+          "description": "The browser session's id, as the opened browser returned it."
+        }
+      },
+      "required": [
+        "tool",
+        "session_id"
+      ],
+      "title": "McpBrowserActionArgs",
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "array",
+          "items": {}
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "took_ms": {
+          "type": "integer"
+        },
+        "price_usd": {
+          "type": "number"
+        },
+        "read_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_resize",
+    "title": "Resize browser window",
+    "description": "Resize the browser window. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Resize browser window",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "height": {
+          "description": "Height of the browser window",
+          "type": "number"
+        },
+        "width": {
+          "description": "Width of the browser window",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "width",
+        "height"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_console_messages",
+    "title": "Get console messages",
+    "description": "Returns all console messages. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Get console messages",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "all": {
+          "description": "Return all console messages since the beginning of the session, not just since the last navigation. Defaults to false.",
+          "type": "boolean"
+        },
+        "filename": {
+          "description": "File name to save the console messages to. Relative file names are resolved against the workspace root. If not provided, messages are returned as text.",
+          "type": "string"
+        },
+        "level": {
+          "default": "info",
+          "description": "Level of the console messages to return. Each level includes the messages of more severe levels. Defaults to \"info\".",
+          "enum": [
+            "error",
+            "warning",
+            "info",
+            "debug"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "level"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_handle_dialog",
+    "title": "Handle a dialog",
+    "description": "Handle a dialog. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Handle a dialog",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "accept": {
+          "description": "Whether to accept the dialog.",
+          "type": "boolean"
+        },
+        "promptText": {
+          "description": "The text of the prompt in case of a prompt dialog.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "accept"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_emulate_media",
+    "title": "Emulate media features",
+    "description": "Emulate CSS media features for the page, for example switch between the light and dark color scheme. Omitted parameters are left unchanged; null clears an override. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Emulate media features",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "colorScheme": {
+          "description": "Emulates the prefers-color-scheme media feature",
+          "enum": [
+            "light",
+            "dark"
+          ],
+          "type": "string"
+        },
+        "contrast": {
+          "description": "Emulates the prefers-contrast media feature",
+          "enum": [
+            "more",
+            "no-preference"
+          ],
+          "type": "string"
+        },
+        "forcedColors": {
+          "description": "Emulates the forced-colors media feature",
+          "enum": [
+            "active",
+            "none"
+          ],
+          "type": "string"
+        },
+        "media": {
+          "description": "Changes the CSS media type of the page",
+          "enum": [
+            "screen",
+            "print"
+          ],
+          "type": "string"
+        },
+        "reducedMotion": {
+          "description": "Emulates the prefers-reduced-motion media feature",
+          "enum": [
+            "reduce",
+            "no-preference"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_evaluate",
+    "title": "Evaluate JavaScript",
+    "description": "Evaluate JavaScript expression on page or element. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Evaluate JavaScript",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "element": {
+          "description": "Human-readable element description used to obtain permission to interact with the element",
+          "type": "string"
+        },
+        "filename": {
+          "description": "File name to save the result to. Relative file names are resolved against the workspace root. If not provided, result is returned as text.",
+          "type": "string"
+        },
+        "function": {
+          "description": "() => { /* code */ } or (element) => { /* code */ } when element is provided",
+          "type": "string"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "function"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_file_upload",
+    "title": "Upload files",
+    "description": "Upload one or multiple files. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Upload files",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "paths": {
+          "description": "The absolute paths to the files to upload. Can be single file or multiple files. If omitted, file chooser is cancelled.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_drop",
+    "title": "Drop files or data onto an element",
+    "description": "Drop files or MIME-typed data onto an element, as if dragged from outside the page. At least one of \"paths\" or \"data\" must be provided. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Drop files or data onto an element",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "data": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Data to drop, as a map of MIME type to string value (e.g. {\"text/plain\": \"hello\", \"text/uri-list\": \"https://example.com\"}).",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "element": {
+          "description": "Human-readable element description used to obtain permission to interact with the element",
+          "type": "string"
+        },
+        "paths": {
+          "description": "Absolute paths to files to drop onto the element.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "target"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_find",
+    "title": "Find in page snapshot",
+    "description": "Search the accessibility snapshot of the current page for text or a regular expression. Returns matching snapshot nodes with a few lines of surrounding context (like search snippets), each shown under its path from the root of the tree, which is cheaper than capturing the whole snapshot when you only need to locate an element and its ref. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Find in page snapshot",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "filename": {
+          "description": "Save results to a file instead of returning them in the response. Relative file names are resolved against the workspace root.",
+          "type": "string"
+        },
+        "maxResults": {
+          "description": "Maximum number of matching items to return. Defaults to returning all matches.",
+          "type": "number"
+        },
+        "regex": {
+          "description": "Regular expression to search for in the page snapshot. Matching is case-sensitive by default; wrap the pattern in slashes to add flags, e.g. \"/error/i\" for case-insensitive. Provide either text or regex, not both.",
+          "type": "string"
+        },
+        "text": {
+          "description": "Plain text to search for in the page snapshot (case-insensitive substring match). Provide either text or regex, not both.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_fill_form",
+    "title": "Fill form",
+    "description": "Fill multiple form fields. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Fill form",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "fields": {
+          "description": "Fields to fill in",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "element": {
+                "description": "Human-readable element description used to obtain permission to interact with the element",
+                "type": "string"
+              },
+              "name": {
+                "description": "Human-readable field name",
+                "type": "string"
+              },
+              "target": {
+                "description": "Exact target element reference from the page snapshot, or a unique element selector",
+                "type": "string"
+              },
+              "type": {
+                "description": "Type of the field",
+                "enum": [
+                  "textbox",
+                  "checkbox",
+                  "radio",
+                  "combobox",
+                  "slider"
+                ],
+                "type": "string"
+              },
+              "value": {
+                "description": "Value to fill in the field. If the field is a checkbox, the value should be `true` or `false`. If the field is a combobox, the value should be the text of the option.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "target",
+              "name",
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "fields"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_press_key",
+    "title": "Press a key",
+    "description": "Press a key on the keyboard. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Press a key",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "key": {
+          "description": "Name of the key to press or a character to generate, such as `ArrowLeft` or `a`",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "key"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_type",
+    "title": "Type text",
+    "description": "Type text into editable element. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Type text",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "element": {
+          "description": "Human-readable element description used to obtain permission to interact with the element",
+          "type": "string"
+        },
+        "slowly": {
+          "description": "Whether to type one character at a time. Useful for triggering key handlers in the page. By default entire text is filled in at once.",
+          "type": "boolean"
+        },
+        "submit": {
+          "description": "Whether to submit entered text (press Enter after)",
+          "type": "boolean"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        },
+        "text": {
+          "description": "Text to type into the element",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "target",
+        "text"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_navigate",
+    "title": "Navigate to a URL",
+    "description": "Navigate to a URL. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Navigate to a URL",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "url": {
+          "description": "The URL to navigate to",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "url"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_navigate_back",
+    "title": "Go back",
+    "description": "Go back to the previous page in the history. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Go back",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_network_requests",
+    "title": "List network requests",
+    "description": "Returns a numbered list of network requests since loading the page. Use browser_network_request with the number to get full details. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "List network requests",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "all": {
+          "description": "Return all network requests since the beginning of the session, not just since the last navigation. Defaults to false.",
+          "type": "boolean"
+        },
+        "filename": {
+          "description": "File name to save the network requests to. Relative file names are resolved against the workspace root. If not provided, requests are returned as text.",
+          "type": "string"
+        },
+        "filter": {
+          "description": "Only return requests whose URL matches this regexp (e.g. \"/api/.*user\").",
+          "type": "string"
+        },
+        "static": {
+          "default": false,
+          "description": "Whether to include successful static resources like images, fonts, scripts, etc. Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "session_id",
+        "static"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_network_request",
+    "title": "Show network request details",
+    "description": "Returns full details (headers and body) of a single network request, or a single part if `part` is set. Use the number from browser_network_requests. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Show network request details",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "filename": {
+          "description": "File name to save the result to. Relative file names are resolved against the workspace root. If not provided, output is returned as text.",
+          "type": "string"
+        },
+        "index": {
+          "description": "1-based index of the request, as printed by browser_network_requests.",
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "part": {
+          "description": "Return only this part of the request. Omit to return full details.",
+          "enum": [
+            "request-headers",
+            "request-body",
+            "response-headers",
+            "response-body"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "index"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_take_screenshot",
+    "title": "Take a screenshot",
+    "description": "Take a screenshot of the current page. Use browser_snapshot for actions by default. With the vision capability enabled, use screenshot coordinates with the coordinate-based mouse tools for elements not exposed in the accessibility snapshot. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Take a screenshot",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "element": {
+          "description": "Human-readable element description used to obtain permission to interact with the element",
+          "type": "string"
+        },
+        "filename": {
+          "description": "File name to save the screenshot to. Relative file names are resolved against the workspace root. If not specified, the screenshot is saved into the output directory as `page-{timestamp}.{png|jpeg|webp}`.",
+          "type": "string"
+        },
+        "fullPage": {
+          "description": "When true, takes a screenshot of the full scrollable page, instead of the currently visible viewport. Cannot be used with element screenshots.",
+          "type": "boolean"
+        },
+        "scale": {
+          "default": "css",
+          "description": "Image resolution scale. \"css\" produces a screenshot sized in CSS pixels (smaller, consistent across devices). \"device\" produces a high-resolution screenshot using device pixels (larger, accounts for the device pixel ratio). Default is css.",
+          "enum": [
+            "css",
+            "device"
+          ],
+          "type": "string"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        },
+        "type": {
+          "description": "Image format for the screenshot. If unset, inferred from the filename extension, otherwise png.",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "scale"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_snapshot",
+    "title": "Page snapshot",
+    "description": "Capture accessibility snapshot of the current page, this is better than screenshot. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Page snapshot",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "boxes": {
+          "description": "Include each element's bounding box as [box=x,y,width,height] in the snapshot. Coordinates are viewport-relative, in CSS pixels (Element.getBoundingClientRect)",
+          "type": "boolean"
+        },
+        "depth": {
+          "description": "Limit the depth of the snapshot tree",
+          "type": "number"
+        },
+        "filename": {
+          "description": "Save snapshot to a file instead of returning it in the response. Relative file names are resolved against the workspace root.",
+          "type": "string"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_click",
+    "title": "Click",
+    "description": "Perform click on a web page. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Click",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "button": {
+          "description": "Button to click, defaults to left",
+          "enum": [
+            "left",
+            "right",
+            "middle"
+          ],
+          "type": "string"
+        },
+        "doubleClick": {
+          "description": "Whether to perform a double click instead of a single click",
+          "type": "boolean"
+        },
+        "element": {
+          "description": "Human-readable element description used to obtain permission to interact with the element",
+          "type": "string"
+        },
+        "modifiers": {
+          "description": "Modifier keys to press",
+          "items": {
+            "enum": [
+              "Alt",
+              "Control",
+              "ControlOrMeta",
+              "Meta",
+              "Shift"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "target"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_drag",
+    "title": "Drag mouse",
+    "description": "Perform drag and drop between two elements. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Drag mouse",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "endElement": {
+          "description": "Human-readable target element description used to obtain the permission to interact with the element",
+          "type": "string"
+        },
+        "endTarget": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        },
+        "startElement": {
+          "description": "Human-readable source element description used to obtain the permission to interact with the element",
+          "type": "string"
+        },
+        "startTarget": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "startTarget",
+        "endTarget"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_hover",
+    "title": "Hover mouse",
+    "description": "Hover over element on page. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Hover mouse",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "element": {
+          "description": "Human-readable element description used to obtain permission to interact with the element",
+          "type": "string"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "target"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_select_option",
+    "title": "Select option",
+    "description": "Select an option in a dropdown. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Select option",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "element": {
+          "description": "Human-readable element description used to obtain permission to interact with the element",
+          "type": "string"
+        },
+        "target": {
+          "description": "Exact target element reference from the page snapshot, or a unique element selector",
+          "type": "string"
+        },
+        "values": {
+          "description": "Array of values to select in the dropdown. This can be a single value or multiple values.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "target",
+        "values"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_tabs",
+    "title": "Manage tabs",
+    "description": "List, create, close, or select a browser tab. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Manage tabs",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "action": {
+          "description": "Operation to perform",
+          "enum": [
+            "list",
+            "new",
+            "close",
+            "select"
+          ],
+          "type": "string"
+        },
+        "index": {
+          "description": "Tab index, used for close/select. If omitted for close, current tab is closed.",
+          "type": "number"
+        },
+        "isolatedContext": {
+          "description": "Name of an isolated browser context to create the new tab in, used for new. Tabs in the same isolated context share cookies and storage, tabs in different contexts are fully isolated. If omitted or \"default\", the tab is created in the default context.",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL to navigate to in the new tab, used for new.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "action"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_wait_for",
+    "title": "Wait for",
+    "description": "Wait for text to appear or disappear or a specified time to pass. When both text and textGone are provided, waits for the first one to happen. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Wait for",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "text": {
+          "description": "The text to wait for",
+          "type": "string"
+        },
+        "textGone": {
+          "description": "The text to wait for to disappear",
+          "type": "string"
+        },
+        "time": {
+          "description": "The time to wait in seconds, at most 30. When combined with text or textGone, serves as a timeout for them instead of the default action timeout",
+          "type": "number"
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
+        }
+      }
+    }
+  },
+  {
+    "name": "browser_read",
+    "title": "Read the page",
+    "description": "The current page's text as Markdown (or plain text), read from the live page by the same reader as the Extract API, with the page's URL and the time of the read. Takes the session_id from open_browser. 0.1¢ a step that runs.",
+    "annotations": {
+      "title": "Read the page",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true,
+      "idempotentHint": false
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The session id open_browser returned."
+        },
+        "format": {
+          "default": "markdown",
+          "enum": [
+            "markdown",
+            "text"
+          ],
+          "title": "Format",
+          "type": "string",
+          "description": "markdown (the default) or text."
+        }
+      },
+      "type": "object",
+      "required": [
+        "session_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The page after the step, and what the step cost.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The address of the page after the step."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title."
+        },
+        "took_ms": {
+          "type": "integer",
+          "description": "How long the step took."
+        },
+        "price_usd": {
+          "type": "number",
+          "description": "What the step cost, in dollars."
+        },
+        "read_at": {
+          "type": "string",
+          "description": "When the page was read."
+        },
+        "error": {
+          "type": "object",
+          "description": "Why the step failed, when it failed."
         }
       }
     }

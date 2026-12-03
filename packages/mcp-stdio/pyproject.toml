@@ -1,6 +1,6 @@
 [project]
 name = "specstream-mcp-stdio"
-version = "1.2.10"
+version = "1.2.11"
 description = "Stdio bridge to SpecStream's MCP server, the live web data engine: Search API ($1 per 1,000 fast searches, $5 standard), Extract API ($0.80 per 1,000 pages), Deep Search, link graph and EU DORA sub-processors. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.12"

@@ -1,11 +1,12 @@
-"""The tools filter reaches the endpoint as ?tools=, from the URL, --tools or SPECSTREAM_MCP_TOOLS."""
+"""The tools filter reaches the endpoint as ?tools= (URL, --tools or SPECSTREAM_MCP_TOOLS)
+and filters the keyless tool list."""
 
 from __future__ import annotations
 
 import io
+import json
 
 import pytest
-
 from specstream_mcp_stdio import proxy
 
 BASE = "https://api.specstream.ai/mcp"
@@ -99,3 +100,47 @@ def test_main_exits_2_on_bad_host() -> None:
     )
     assert code == 2
     assert "HTTPS" in err.getvalue()
+
+
+def _keyless_names(argv: list[str], env: dict[str, str]) -> list[str]:
+    out = io.StringIO()
+    code = proxy.main(
+        argv,
+        env=env,
+        stdin=io.StringIO('{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n'),
+        stdout=out,
+        stderr=io.StringIO(),
+    )
+    assert code == 0
+    return [tool["name"] for tool in json.loads(out.getvalue())["result"]["tools"]]
+
+
+def test_keyless_links_flag_lists_the_link_graph() -> None:
+    assert _keyless_names(["--tools", "links"], {}) == list(proxy.PRESETS["links"])
+
+
+def test_keyless_dora_env_lists_the_dora_tool() -> None:
+    names = _keyless_names([], {"SPECSTREAM_MCP_TOOLS": "dora"})
+    assert names == ["get_dora_subprocessors"]
+
+
+def test_keyless_search_url_query_lists_the_search_tools() -> None:
+    names = _keyless_names([], {"SPECSTREAM_MCP_URL": f"{BASE}?tools=search"})
+    assert names == list(proxy.PRESETS["search"])
+
+
+def test_keyless_comma_list_mixes_presets_and_names() -> None:
+    names = _keyless_names(["--tools=dora,compile,check_domain_authority"], {})
+    assert sorted(names) == ["check_domain_authority", "compile", "get_dora_subprocessors"]
+
+
+def test_keyless_without_filter_lists_every_bundled_tool() -> None:
+    names = _keyless_names([], {})
+    assert len(names) == len(json.loads(proxy.TOOLS_FILE.read_text(encoding="utf-8")))
+    assert {"get_backlinks", "get_site_intelligence", "get_anchor_texts"} <= set(names)
+
+
+def test_every_preset_tool_is_bundled() -> None:
+    bundled = {tool["name"] for tool in json.loads(proxy.TOOLS_FILE.read_text(encoding="utf-8"))}
+    for preset, names in proxy.PRESETS.items():
+        assert set(names) <= bundled, preset

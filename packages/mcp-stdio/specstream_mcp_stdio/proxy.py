@@ -29,6 +29,71 @@ DEFAULT_MCP_URL = "https://api.specstream.ai/mcp"
 # A tools filter: presets (search, extract, research, links, dora, browser, lists) or exact
 # tool names, comma separated. The server checks the names; this keeps the query plain.
 TOOLS_PATTERN = re.compile(r"[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*")
+# The presets of the hosted `?tools=` filter (finder/mcp/toolsets.py), so a client without a key
+# lists the same tools a keyed connection with the same filter lists.
+_SEARCH = ("search_web", "read_pages", "list_web_searches", "get_web_search")
+PRESETS: dict[str, tuple[str, ...]] = {
+    "search": _SEARCH,
+    "extract": ("read_pages",),
+    "research": (
+        *_SEARCH,
+        "research_price",
+        "start_research",
+        "get_research",
+        "cancel_research",
+        "list_research",
+    ),
+    "links": (
+        "check_domain_authority",
+        "get_backlinks",
+        "get_anchor_texts",
+        "get_site_intelligence",
+    ),
+    "dora": ("get_dora_subprocessors",),
+    "browser": (
+        "open_browser",
+        "get_browser",
+        "close_browser",
+        "browser_action",
+        "browser_resize",
+        "browser_console_messages",
+        "browser_handle_dialog",
+        "browser_emulate_media",
+        "browser_evaluate",
+        "browser_file_upload",
+        "browser_drop",
+        "browser_find",
+        "browser_fill_form",
+        "browser_press_key",
+        "browser_type",
+        "browser_navigate",
+        "browser_navigate_back",
+        "browser_network_requests",
+        "browser_network_request",
+        "browser_take_screenshot",
+        "browser_snapshot",
+        "browser_click",
+        "browser_drag",
+        "browser_hover",
+        "browser_select_option",
+        "browser_tabs",
+        "browser_wait_for",
+        "browser_read",
+    ),
+    "lists": (
+        "compile",
+        "edit_spec",
+        "spec_options",
+        "quote_capacity_work",
+        "get_capacity_quote",
+        "authorize_capacity_work",
+        "get_find",
+        "list_find_rows",
+        "cancel_find",
+        "export_find",
+        "get_capacity_balance",
+    ),
+}
 PROTOCOL_VERSION = "2025-11-25"
 VERSION_KEY = "io.modelcontextprotocol/protocolVersion"
 NAMED_METHODS = {"tools/call": "name", "prompts/get": "name", "resources/read": "uri"}
@@ -42,7 +107,7 @@ TOOLS_FILE = Path(__file__).with_name("tools.json")
 SERVER_INFO = {
     "name": "specstream",
     "title": "SpecStream",
-    "version": "1.2.10",
+    "version": "1.2.11",
     "websiteUrl": "https://specstream.ai",
 }
 
@@ -127,6 +192,24 @@ def _mcp_url(env: Mapping[str, str], tools: str | None = None) -> str:
     if tools is None:
         return value
     return urlunsplit(parsed._replace(query="tools=" + _tools_value(tools), fragment=""))
+
+
+def allowed_tools(url: str) -> frozenset[str] | None:
+    """The tool names the `tools` query of the endpoint allows, or None when it has none.
+    Presets expand; any other item is an exact tool name. Case does not matter."""
+    values = [value for key, value in parse_qsl(urlsplit(url).query) if key == "tools"]
+    if not values:
+        return None
+    items = [item.strip().lower() for value in values for item in value.split(",")]
+    return frozenset(name for item in items if item for name in PRESETS.get(item, (item,)))
+
+
+def listed_tools(allowed: frozenset[str] | None) -> list[dict[str, Any]]:
+    """The bundled tool list, in its order, kept to what the filter allows."""
+    tools = json.loads(TOOLS_FILE.read_text(encoding="utf-8"))
+    if allowed is None:
+        return tools
+    return [tool for tool in tools if tool.get("name") in allowed]
 
 
 def _header_value(value: str) -> str:
@@ -244,8 +327,11 @@ def _error_body(raw: str, request_id: Any) -> dict[str, Any] | None:
     return None
 
 
-def _keyless_reply(message: Mapping[str, Any]) -> dict[str, Any] | None:
-    """Answer one message without a key. Notifications get no answer."""
+def _keyless_reply(
+    message: Mapping[str, Any], allowed: frozenset[str] | None = None
+) -> dict[str, Any] | None:
+    """Answer one message without a key, listing only the tools the filter allows.
+    Notifications get no answer."""
     if "id" not in message:
         return None
     method = message.get("method")
@@ -263,7 +349,7 @@ def _keyless_reply(message: Mapping[str, Any]) -> dict[str, Any] | None:
     elif method == "ping":
         result = {}
     elif method == "tools/list":
-        result = {"tools": json.loads(TOOLS_FILE.read_text(encoding="utf-8"))}
+        result = {"tools": listed_tools(allowed)}
     elif method == "resources/list":
         result = {"resources": []}
     elif method == "resources/templates/list":
@@ -321,7 +407,7 @@ def main(
             # Each request is a blocking POST here, so there is nothing to cancel upstream.
             continue
         if authorization is None:
-            reply = _keyless_reply(message)
+            reply = _keyless_reply(message, allowed_tools(url))
             if reply is not None:
                 out_stream.write(json.dumps(reply, separators=(",", ":")) + "\n")
                 out_stream.flush()
