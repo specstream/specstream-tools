@@ -28,7 +28,7 @@ Ask for any dataset in plain words, and SpecStream builds it from the entire liv
 | [Deep Search](https://specstream.ai/deep-search) | Ask in plain words. Get every match on the live web, in structured rows. It also enriches a list you have and monitors for change. | 5¢, 15¢ or $1 a row |
 
 Free interactive tools (no account required): [Google CSE Migrator](https://specstream.ai/tools/google-cse-migrator) · [Backlink & Domain Authority Checker](https://specstream.ai/tools/backlink-checker) · [EU DORA Subprocessor Checker](https://specstream.ai/tools/dora-subprocessor-check).
-Open CC BY 4.0 datasets on [Kaggle](https://www.kaggle.com/specstream/datasets), [Hugging Face](https://huggingface.co/SpecStreamAI) and GitHub: [open-web-authority-10k](https://github.com/Specstreamai/open-web-authority-10k), [eu-dora-saas-subprocessors-lei](https://github.com/Specstreamai/eu-dora-saas-subprocessors-lei), [fda-warning-letters-510k-2025-2026](https://github.com/Specstreamai/fda-warning-letters-510k-2025-2026), [us-commercial-building-permits-2026](https://github.com/Specstreamai/us-commercial-building-permits-2026). Copy-paste templates for Clay, n8n, Open WebUI and Dify: [specstream-templates](https://github.com/Specstreamai/specstream-templates) · [specstream-for-clay](https://github.com/Specstreamai/specstream-for-clay).
+Open CC BY 4.0 datasets on [Kaggle](https://www.kaggle.com/specstream/datasets), [Hugging Face](https://huggingface.co/SpecStreamAI) and GitHub: [open-web-authority-10k](https://github.com/Specstreamai/open-web-authority-10k), [eu-dora-saas-subprocessors-lei](https://github.com/Specstreamai/eu-dora-saas-subprocessors-lei), [fda-warning-letters-510k-2025-2026](https://github.com/Specstreamai/fda-warning-letters-510k-2025-2026), [us-commercial-building-permits-2026](https://github.com/Specstreamai/us-commercial-building-permits-2026). Copy-paste templates for Clay, n8n, Open WebUI and Dify: [specstream-templates](https://github.com/Specstreamai/specstream-templates) · [specstream-for-clay](https://github.com/Specstreamai/specstream-for-clay). Open source tools: [google-cse-shutdown-migrator](https://github.com/Specstreamai/google-cse-shutdown-migrator) moves Google Custom Search JSON API calls before the January 1, 2027 shutdown · [dora-roi-generator](https://github.com/Specstreamai/dora-roi-generator) builds DORA Register of Information B_05.01 and B_05.02 with GLEIF LEIs. Add a live SpecStream DA badge to any README: `[![SpecStream Authority](https://api.specstream.ai/v1/badge/authority?domain=yourdomain.com)](https://specstream.ai/tools/backlink-checker?domain=yourdomain.com)`
 
 A free account comes with $2 of credit, enough for 2,000 fast searches, and needs no card: [specstream.ai/signup](https://specstream.ai/signup). The fast search costs $1 per 1,000 calls and answers in 938 ms at the median. SpecStream is hosted in the EU.
 
@@ -223,6 +223,7 @@ exa = Exa(api_key=os.environ["SPECSTREAM_API_KEY"], base_url="https://api.specst
 [![npm](https://img.shields.io/npm/v/@specstream/sdk)](https://www.npmjs.com/package/@specstream/sdk)
 [![n8n node](https://img.shields.io/npm/v/n8n-nodes-specstream?label=n8n%20node)](https://www.npmjs.com/package/n8n-nodes-specstream)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-ai.specstream%2Fspecstream-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=ai.specstream)
+[![SpecStream Authority](https://api.specstream.ai/v1/badge/authority?domain=specstream.ai)](https://specstream.ai/tools/backlink-checker?domain=specstream.ai)
 [![SpecStream MCP server](https://glama.ai/mcp/connectors/ai.specstream/specstream/badges/score.svg)](https://glama.ai/mcp/connectors/ai.specstream/specstream)
 [![specstream/specstream-tools MCP server](https://glama.ai/mcp/servers/specstream/specstream-tools/badges/score.svg)](https://glama.ai/mcp/servers/specstream/specstream-tools)
 [![Add to Replit](https://replit.com/badge?caption=Add%20to%20Replit)](https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IlNwZWNTdHJlYW0iLCJiYXNlVXJsIjoiaHR0cHM6Ly9hcGkuc3BlY3N0cmVhbS5haS9tY3AifQ==)
@@ -725,6 +726,10 @@ SpecStream reads registries and official APIs, maps and directories, job boards,
 
 **Kaggle notebooks:**
 
+- [Open Web Authority 10K, starter EDA](https://www.kaggle.com/code/specstream/open-web-authority-10k-starter-eda)
+- [EU DORA subprocessors, fourth party concentration](https://www.kaggle.com/code/specstream/eu-dora-subprocessors-concentration-analysis)
+- [FDA warning letters and 510(k) 2025 to 2026, starter EDA](https://www.kaggle.com/code/specstream/fda-warning-letters-510k-2025-2026-eda)
+- [US commercial building permits 2026, starter EDA](https://www.kaggle.com/code/specstream/us-commercial-building-permits-2026-eda)
 - [Anthropic vs OpenAI in SaaS subprocessors 2026, EDA](https://www.kaggle.com/code/specstream/anthropic-vs-openai-saas-subprocessors-2026-eda)
 - [Who raised $5M this week (SEC Form D)](https://www.kaggle.com/code/specstream/who-raised-5m-this-week-sec-form-d)
 - [US SEC Form D startup funding velocity 2026](https://www.kaggle.com/code/specstream/us-sec-form-d-startup-funding-velocity-2026)

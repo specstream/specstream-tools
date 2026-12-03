@@ -1,7 +1,7 @@
 [project]
 name = "specstream-mcp-stdio"
-version = "1.2.8"
-description = "Stdio bridge to SpecStream's MCP server: the Search API ($5 per 1,000 searches, or $1 on the fast tier), Extract API ($0.80 per 1,000 pages) and live web data for your agent."
+version = "1.2.9"
+description = "Stdio bridge to SpecStream's MCP server, the live web data engine: Search API ($1 per 1,000 fast searches, $5 standard), Extract API ($0.80 per 1,000 pages), Deep Search, link graph and EU DORA sub-processors. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -19,6 +19,20 @@ keywords = [
   "lead-list",
   "company-list",
   "grants",
+  "web-search",
+  "search-api",
+  "google-custom-search",
+  "google-cse",
+  "custom-search-api",
+  "web-scraping",
+  "extract",
+  "rag",
+  "backlinks",
+  "domain-authority",
+  "seo",
+  "dora",
+  "eu-dora",
+  "subprocessors",
 ]
 classifiers = [
   "Development Status :: 5 - Production/Stable",

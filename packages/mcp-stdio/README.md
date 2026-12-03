@@ -16,6 +16,8 @@ The command is `specstream-mcp-stdio`. In a GUI client, use its absolute path if
 
 Create an API key under **Agents & API** in your SpecStream workspace. Set `SPECSTREAM_API_KEY` in the private environment of the client, outside prompts and shared configuration. `SPECSTREAM_MCP_URL` is an optional endpoint override.
 
+A free account comes with $2 of credit, enough for 2,000 fast searches or 2,500 pages, and needs no card: [specstream.ai](https://specstream.ai/signup).
+
 ## Client configuration
 
 For clients that take an `mcpServers` entry:
@@ -50,7 +52,7 @@ mcpServers:
 
 ## Use the tools
 
-Reconnect your client and list the tools. They cover three products: Search API, Extract API and Deep Search.
+Reconnect your client and list the tools. They cover the Search API, Extract API, Deep Search, the link graph and EU DORA data.
 
 ### Search API and Extract API
 
@@ -67,6 +69,16 @@ The Search API is the most accurate web search API in the world ([benchmarks](ht
 { "name": "search_web", "arguments": { "q": "What is the latest stable release of PostgreSQL?" } }
 { "name": "read_pages", "arguments": { "urls": ["https://www.postgresql.org/docs/release/"], "format": "markdown" } }
 ```
+
+### Link graph and EU DORA data
+
+| Tool | Input | Price |
+|---|---|---|
+| `check_domain_authority` | up to 100 domains: authority score (0 to 100), global rank, referring domains, outbound hosts | $0.0005 a call for 1 to 10 domains, $0.002 for 11 to 100 |
+| `get_backlinks` | a domain or page URL: referring domains, top linking pages, anchors, inbound or outbound | $0.004 a call |
+| `get_dora_subprocessors` | a vendor domain: its sub-processors as EU DORA Register of Information rows (`B_05.01`, `B_05.02`) with GLEIF LEIs | $0.05 a found vendor, free when none is tracked |
+
+Both link tools answer from SpecStream's own web index with no live crawl. Add `?tools=links` to the endpoint to list only the link graph tools.
 
 ### Deep Search
 
