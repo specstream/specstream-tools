@@ -50,6 +50,16 @@ mcpServers:
       SPECSTREAM_API_KEY: ${{ secrets.SPECSTREAM_API_KEY }}
 ```
 
+### Tool presets
+
+Set `SPECSTREAM_MCP_TOOLS` to list only the tools a job needs: `search`, `extract`, `research`, `links`, `dora`, `browser` or `lists`, or several joined by commas. The `--tools` flag does the same, and `?tools=` on `SPECSTREAM_MCP_URL` works too.
+
+Claude Desktop and Cursor: `"env": { "SPECSTREAM_MCP_TOOLS": "search" }`
+
+Claude Code: `claude mcp add specstream -e SPECSTREAM_MCP_TOOLS=links -- uvx specstream-mcp-stdio`
+
+Any client with args: `"args": ["--tools", "dora"]`
+
 ## Use the tools
 
 Reconnect your client and list the tools. They cover the Search API, Extract API, Deep Search, the link graph and EU DORA data.
@@ -78,7 +88,7 @@ The Search API is the most accurate web search API in the world ([benchmarks](ht
 | `get_backlinks` | a domain or page URL: referring domains, top linking pages, anchors, inbound or outbound | $0.004 a call |
 | `get_dora_subprocessors` | a vendor domain: its sub-processors as EU DORA Register of Information rows (`B_05.01`, `B_05.02`) with GLEIF LEIs | $0.05 a found vendor, free when none is tracked |
 
-Both link tools answer from SpecStream's own web index with no live crawl. Add `?tools=links` to the endpoint to list only the link graph tools.
+Both link tools answer from SpecStream's own web index with no live crawl. Set `SPECSTREAM_MCP_TOOLS=links` to list only the link graph tools.
 
 ### Deep Search
 

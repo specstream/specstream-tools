@@ -16,15 +16,19 @@ import base64
 import ipaddress
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, TextIO
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 DEFAULT_MCP_URL = "https://api.specstream.ai/mcp"
+# A tools filter: presets (search, extract, research, links, dora, browser, lists) or exact
+# tool names, comma separated. The server checks the names; this keeps the query plain.
+TOOLS_PATTERN = re.compile(r"[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*")
 PROTOCOL_VERSION = "2025-11-25"
 VERSION_KEY = "io.modelcontextprotocol/protocolVersion"
 NAMED_METHODS = {"tools/call": "name", "prompts/get": "name", "resources/read": "uri"}
@@ -38,7 +42,7 @@ TOOLS_FILE = Path(__file__).with_name("tools.json")
 SERVER_INFO = {
     "name": "specstream",
     "title": "SpecStream",
-    "version": "1.2.9",
+    "version": "1.2.10",
     "websiteUrl": "https://specstream.ai",
 }
 
@@ -60,7 +64,33 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _mcp_url(env: Mapping[str, str]) -> str:
+def _tools_value(value: str) -> str:
+    tools = ",".join(item.strip() for item in value.split(",") if item.strip())
+    if not TOOLS_PATTERN.fullmatch(tools):
+        raise ValueError(
+            "tools must be presets or tool names separated by commas, "
+            "for example search, links, dora or search,extract"
+        )
+    return tools
+
+
+def _tools_from_argv(argv: list[str]) -> str | None:
+    tools: str | None = None
+    args = iter(argv)
+    for arg in args:
+        if arg == "--tools":
+            tools = next(args, None)
+            if tools is None:
+                raise ValueError("--tools needs a value, for example --tools search")
+        elif arg.startswith("--tools="):
+            tools = arg[len("--tools=") :]
+        # Other arguments are ignored, as before 1.2.10, so no existing launch line breaks.
+    return tools
+
+
+def _mcp_url(env: Mapping[str, str], tools: str | None = None) -> str:
+    """The endpoint to post to. Its only allowed query is `tools`; `tools` (from --tools or
+    SPECSTREAM_MCP_TOOLS) replaces any `tools` already on SPECSTREAM_MCP_URL."""
     value = (env.get("SPECSTREAM_MCP_URL") or DEFAULT_MCP_URL).strip() or DEFAULT_MCP_URL
     try:
         parsed = urlsplit(value)
@@ -70,6 +100,7 @@ def _mcp_url(env: Mapping[str, str]) -> str:
             loopback = host is not None and ipaddress.ip_address(host).is_loopback
         except ValueError:
             loopback = host == "localhost"
+        query = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=bool(parsed.query))
         if (
             not host
             or parsed.scheme not in {"http", "https"}
@@ -77,8 +108,10 @@ def _mcp_url(env: Mapping[str, str]) -> str:
             and not loopback
             or parsed.username is not None
             or parsed.password is not None
-            or parsed.query
+            or len(query) > 1
+            or any(key != "tools" or not TOOLS_PATTERN.fullmatch(item) for key, item in query)
             or parsed.fragment
+            or "#" in value
             or port == 0
             or any(ord(char) <= 32 or ord(char) == 127 for char in value)
         ):
@@ -86,9 +119,14 @@ def _mcp_url(env: Mapping[str, str]) -> str:
     except ValueError:
         raise ValueError(
             "SPECSTREAM_MCP_URL must use HTTPS (or loopback HTTP), "
-            "without credentials, query or fragment"
+            "without credentials or fragment, and its only query may be "
+            "tools=<presets or tool names>"
         ) from None
-    return value
+    if tools is None:
+        tools = (env.get("SPECSTREAM_MCP_TOOLS") or "").strip() or None
+    if tools is None:
+        return value
+    return urlunsplit(parsed._replace(query="tools=" + _tools_value(tools), fragment=""))
 
 
 def _header_value(value: str) -> str:
@@ -250,14 +288,14 @@ def main(
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
 ) -> int:
-    del argv
     environ = env if env is not None else os.environ
     in_stream = stdin if stdin is not None else sys.stdin
     out_stream = stdout if stdout is not None else sys.stdout
     err_stream = stderr if stderr is not None else sys.stderr
     authorization: str | None
     try:
-        url = _mcp_url(environ)
+        tools = _tools_from_argv(list(sys.argv[1:] if argv is None else argv))
+        url = _mcp_url(environ, tools)
         authorization = authorization_from_env(environ)
     except KeyError:
         authorization = None
