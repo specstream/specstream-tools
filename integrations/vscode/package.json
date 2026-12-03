@@ -2,7 +2,7 @@
   "name": "specstream",
   "displayName": "SpecStream",
   "description": "The live web data engine. Search API: the most accurate web search API in the world, $5 per 1,000 searches of up to 10 results, or $1 on the fast tier (specstream.ai/benchmarks). Extract API: $0.80 per 1,000 pages. Deep Search: structured rows.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "publisher": "specstream",
   "license": "MIT",
   "homepage": "https://specstream.ai",
@@ -86,6 +86,11 @@
         "category": "SpecStream"
       },
       {
+        "command": "specstream.signUp",
+        "title": "Create an Account",
+        "category": "SpecStream"
+      },
+      {
         "command": "specstream.askForList",
         "title": "Ask for a List",
         "category": "SpecStream"
@@ -109,12 +114,21 @@
         "command": "specstream.approve",
         "title": "Approve and Run List",
         "category": "SpecStream"
+      },
+      {
+        "command": "specstream.openPage",
+        "title": "Open Page",
+        "category": "SpecStream"
       }
     ],
     "menus": {
       "commandPalette": [
         {
           "command": "specstream.approve",
+          "when": "false"
+        },
+        {
+          "command": "specstream.openPage",
           "when": "false"
         }
       ]
@@ -150,7 +164,7 @@
           {
             "id": "connect",
             "title": "Connect SpecStream",
-            "description": "Sign in once. VS Code keeps you signed in and adds SpecStream to agent mode too.\n[Connect](command:specstream.connect)",
+            "description": "Sign in once. VS Code keeps you signed in and adds SpecStream to agent mode too. New here? Your account starts with $2 of credit, no card.\n[Connect](command:specstream.connect)\n[Create an account](command:specstream.signUp)",
             "media": {
               "markdown": "media/walkthrough/connect.md"
             },

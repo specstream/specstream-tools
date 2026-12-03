@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10
+
+- Deep Search in chat: type `@specstream /find` and the data you need in plain words. If you have no account yet, the reply has a **Create an account** button: new accounts start with $2 of credit, no card.
+- When a run needs more credit than your balance holds, the reply has an **Add credit** button that opens billing. When your API key is refused or reaches its spending limit, the button opens your API keys.
+- **SpecStream: Use an API Key Instead of Signing In** opens your API keys when you leave the box empty.
+
 ## 0.1.9
 
 - Browser sessions: your agent opens a real browser on SpecStream's server with `open_browser`, for pages that need a form, a click or scripts. $0.10 an hour by the second, and $1 per 1,000 steps.

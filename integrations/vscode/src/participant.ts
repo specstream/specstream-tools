@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { Backend, Match, Quote, TERMINAL, mcpAvailable, viaKey, viaMcp } from "./backend";
 import { KEY_SECRET } from "./mcp";
+import { FIX_TEXT, SIGN_UP, fixFor, link } from "./links";
 
 const PENDING = "specstream.pendingQuotes";
 const LAST_FIND = "specstream.lastFind";
@@ -33,7 +34,7 @@ export function registerParticipant(context: vscode.ExtensionContext): vscode.Di
 
   async function backendFor(request: vscode.ChatRequest, token: vscode.CancellationToken): Promise<Backend | undefined> {
     const key = await context.secrets.get(KEY_SECRET);
-    if (key) return viaKey(key);
+    if (key) return viaKey(key, String(context.extension.packageJSON.version));
     if (mcpAvailable()) return viaMcp(request.toolInvocationToken, token);
     return undefined;
   }
@@ -44,7 +45,15 @@ export function registerParticipant(context: vscode.ExtensionContext): vscode.Di
       return await find(request, stream, token);
     } catch (err) {
       if (token.isCancellationRequested) return {};
-      stream.markdown(`SpecStream stopped: ${message(err)}\n\nNothing was charged for anything that did not finish.`);
+      const fix = fixFor(err);
+      if (fix) {
+        // A person can fix these in one click, so the reply is the fix, not an error.
+        const { text, button, path } = FIX_TEXT[fix];
+        stream.markdown(`${text}\n\n`);
+        stream.button({ command: "specstream.openPage", title: button, arguments: [path] });
+        return { metadata: { command: "fix", fix } };
+      }
+      stream.markdown(`SpecStream stopped: ${message(err)}`);
       return { errorDetails: { message: message(err) } };
     }
   };
@@ -61,8 +70,7 @@ export function registerParticipant(context: vscode.ExtensionContext): vscode.Di
     }
     const backend = await backendFor(request, token);
     if (!backend) {
-      stream.markdown("Connect SpecStream first. Sign in once and VS Code keeps you signed in.");
-      stream.button({ command: "specstream.connect", title: "Connect SpecStream" });
+      connectFirst(stream);
       return {};
     }
 
@@ -86,7 +94,7 @@ export function registerParticipant(context: vscode.ExtensionContext): vscode.Di
     stream.markdown(
       `Up to ${quote.units} matches for **at most ${price}**` +
         (quote.unitCents !== null ? ` (${money(quote.unitCents, quote.currency)} a match)` : "") +
-        `. You pay for each result delivered, and a search that finds nothing costs nothing.\n\n` +
+        `. You pay for each result delivered.\n\n` +
         `Nothing has run. Approve this price to start.\n`,
     );
     stream.button({ command: "specstream.approve", title: `Run for up to ${price}`, arguments: [quote.quoteId] });
@@ -108,8 +116,7 @@ export function registerParticipant(context: vscode.ExtensionContext): vscode.Di
     }
     const backend = await backendFor(request, token);
     if (!backend) {
-      stream.markdown("Connect SpecStream first.");
-      stream.button({ command: "specstream.connect", title: "Connect SpecStream" });
+      connectFirst(stream);
       return {};
     }
 
@@ -138,13 +145,13 @@ export function registerParticipant(context: vscode.ExtensionContext): vscode.Di
     }
 
     if (state.status === "failed" || state.status === "expired") {
-      stream.markdown("That list did not finish, and you were not charged for what did not arrive.");
+      stream.markdown("That list did not finish. Ask again with `@specstream /find` to start a new one.");
       return {};
     }
 
     const { matches, total } = await backend.matches(findId, SHOWN_ROWS);
     if (matches.length === 0) {
-      stream.markdown("No matches this time, so nothing was charged.");
+      stream.markdown("No matches this time. Try a wider request with `@specstream /find`.");
       return {};
     }
     stream.markdown(`**${total} matches.**\n\n`);
@@ -180,10 +187,18 @@ export function registerParticipant(context: vscode.ExtensionContext): vscode.Di
     ),
     vscode.commands.registerCommand("specstream.openList", (findId?: string) => {
       const id = findId ?? context.globalState.get<string>(LAST_FIND);
-      const base = (vscode.workspace.getConfiguration("specstream").get<string>("workspaceUrl") || "https://specstream.ai").replace(/\/+$/, "");
-      return vscode.env.openExternal(vscode.Uri.parse(id ? `${base}/workspace/collections/${encodeURIComponent(id)}` : `${base}/workspace`));
+      return vscode.env.openExternal(vscode.Uri.parse(link(id ? `/workspace/collections/${encodeURIComponent(id)}` : "/workspace")));
     }),
   );
+}
+
+function connectFirst(stream: vscode.ChatResponseStream) {
+  stream.markdown(
+    "Connect SpecStream first. Sign in once and VS Code keeps you signed in.\n\n" +
+      `New to SpecStream? [Create your account](${link(SIGN_UP)}): it starts with $2 of credit, no card.\n\n`,
+  );
+  stream.button({ command: "specstream.connect", title: "Connect SpecStream" });
+  stream.button({ command: "specstream.signUp", title: "Create an account" });
 }
 
 function openButton(stream: vscode.ChatResponseStream, findId: string) {

@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { KEY_SECRET, registerMcpProvider } from "./mcp";
 import { registerParticipant } from "./participant";
+import { API_KEYS, SIGN_UP, open } from "./links";
 
 export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(
@@ -16,14 +17,21 @@ export function activate(context: vscode.ExtensionContext) {
         );
       }
     }),
+    vscode.commands.registerCommand("specstream.signUp", () => open(SIGN_UP)),
+    // Chat buttons open a page of the workspace by its path; the command is not in the Command Palette.
+    vscode.commands.registerCommand("specstream.openPage", (path: string) => open(path)),
     vscode.commands.registerCommand("specstream.setApiKey", async () => {
       const key = await vscode.window.showInputBox({
         title: "SpecStream API key",
-        prompt: "Paste a key from your SpecStream account settings. It is kept in VS Code's secret storage.",
+        prompt: "Paste a key from specstream.ai/workspace/keys. It is kept in VS Code's secret storage. Leave empty to make one.",
         password: true,
         ignoreFocusOut: true,
       });
-      if (!key?.trim()) return;
+      if (key === undefined) return;
+      if (!key.trim()) {
+        void open(API_KEYS);
+        return;
+      }
       await context.secrets.store(KEY_SECRET, key.trim());
       void vscode.window.showInformationMessage("SpecStream will use your API key.");
     }),

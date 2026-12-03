@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { Client } from "@specstream/sdk";
+import { NeedsFix } from "./links";
 
 type Json = Record<string, any>;
 
@@ -127,7 +128,10 @@ function parseResult(result: vscode.LanguageModelToolResult): Json {
   } catch {
     throw new Error(text.trim() || "SpecStream sent back nothing readable.");
   }
-  if (parsed.status === "needs" || parsed.status === "unfunded" || parsed.status === "requires_customer_action") {
+  if (parsed.status === "unfunded") {
+    throw new NeedsFix("credit", String(parsed.message ?? "Your SpecStream balance is too low for this run."));
+  }
+  if (parsed.status === "needs" || parsed.status === "requires_customer_action") {
     throw new Error(String(parsed.message ?? "SpecStream needs something before it can go on."));
   }
   return parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data) ? parsed.data : parsed;
@@ -151,8 +155,13 @@ export function viaMcp(token: vscode.ChatParticipantToolToken | undefined, cance
   }, "mcp");
 }
 
-export function viaKey(apiKey: string): Backend {
-  const client = new Client({ apiKey });
+export function viaKey(apiKey: string, version: string): Backend {
+  // The first call's User-Agent names the host an account came from (finder/signup_sources.py agent_host).
+  const agent = `specstream-vscode/${version} (${vscode.env.appName})`;
+  const client = new Client({
+    apiKey,
+    fetch: (url, init) => fetch(url, { ...init, headers: { ...(init?.headers as Record<string, string>), "User-Agent": agent } }),
+  });
   return new Backend(async (op, args) => {
     switch (op) {
       case "compile":
