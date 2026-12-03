@@ -26,7 +26,7 @@ defs = Definitions(
 )
 ```
 
-A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
+A free account comes with $2 of credit, enough for 2,000 fast searches or 2,500 pages, and needs no card: [specstream.ai](https://specstream.ai/signup).
 
 | Method | API | Price |
 | --- | --- | --- |
@@ -65,6 +65,30 @@ def orchestrators(context: AssetExecutionContext, specstream: SpecStreamResource
 `deep_search` starts a run only when its quoted maximum is at or below `max_price_usd`; otherwise nothing runs and the step fails with the price, without a retry. The idempotency key comes from the run (the first run's id when a run is re-executed), the asset and the partition, so a retry or a re-execution continues the same list and never buys it twice. Pass `idempotency_key` to choose it yourself. When the list is still running after `wait_seconds` (420 by default), the step asks Dagster to retry it (`retries_while_running`, 3 by default) and the retry picks the list up. The result holds `list_id`, `status`, `list_link`, `row_count` and `rows`; each row carries `source_url` and `checked_at`.
 
 `find_list(request, max_results=..., max_price_usd=..., idempotency_key=...)` is the same call without Dagster's handling: it returns every status, `needs_edit` and `over_maximum` included.
+
+## Moving off Google Custom Search
+
+Google ends its Custom Search JSON API for existing customers on January 1, 2027. SpecStream answers the same call in Google's shape, so the move is one line: change the base address from `https://www.googleapis.com` to `https://api.specstream.ai`.
+
+```bash
+curl "https://api.specstream.ai/customsearch/v1?key=$SPECSTREAM_API_KEY&q=open+source+vector+databases&num=10"
+```
+
+`items[].title`, `link`, `snippet` and `displayLink` come back as before. `cx` is accepted and not needed. Each call runs on the fast tier at $1 per 1,000, against Google's $5 per 1,000, and the Extract API reads the pages at $0.80 per 1,000. Guide: [specstream.ai/migrate/google-cse](https://specstream.ai/migrate/google-cse).
+
+## Link graph and EU DORA data on the same key
+
+The same API key reads SpecStream's own link graph and its EU DORA register data, from the same balance.
+
+```bash
+curl -H "Authorization: Bearer $SPECSTREAM_API_KEY" "https://api.specstream.ai/v1/authority?domains=stripe.com,notion.com"
+curl -H "Authorization: Bearer $SPECSTREAM_API_KEY" "https://api.specstream.ai/v1/backlinks?target=stripe.com&mode=domains"
+curl -H "Authorization: Bearer $SPECSTREAM_API_KEY" "https://api.specstream.ai/v1/data/dora/subprocessors?domain=stripe.com&format=json"
+```
+
+`/v1/authority` gives the authority score (0 to 100), estimated global rank, referring domains and outbound hosts of up to 100 domains in one call: $0.50 per 1,000 calls of 1 to 10 domains, $2 per 1,000 calls of 11 to 100. `/v1/backlinks` lists the referring domains or linking pages of a site, inbound or outbound, $4 per 1,000 calls. Both answer from SpecStream's own web index with no live crawl. `/v1/data/dora/subprocessors` returns a vendor's sub-processors as EU DORA Register of Information rows (`B_05.01` and `B_05.02`) with GLEIF LEIs, $0.05 a lookup; `format=roi_csv` gives the register file.
+
+More from the same engine: the [sub-processor directory](https://specstream.ai/subprocessors), the sub-processor lists of SaaS and AI companies read from each company's own trust center.
 
 ## License
 

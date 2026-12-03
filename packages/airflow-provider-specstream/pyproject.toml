@@ -1,13 +1,13 @@
 [project]
 name = "airflow-provider-specstream"
-version = "0.1.1"
-description = "SpecStream for Apache Airflow: the live web data engine. Search API, Extract API and Deep Search operators and a hook."
+version = "0.1.2"
+description = "SpecStream for Apache Airflow, the live web data engine: Search API ($1 per 1,000 fast searches, $5 standard), Extract API ($0.80 per 1,000 pages) and Deep Search operators and a hook, link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors. A drop in for Google Custom Search. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
-keywords = ["airflow", "apache-airflow", "airflow-provider", "specstream", "web-search", "web-data", "live-web", "extract", "etl"]
+keywords = ["airflow", "apache-airflow", "airflow-provider", "specstream", "web-search", "web-data", "live-web", "extract", "etl", "search-api", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "rag", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Framework :: Apache Airflow",

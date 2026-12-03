@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
-USER_AGENT = "airflow-provider-specstream/0.1.0"
+USER_AGENT = "airflow-provider-specstream/0.1.2"
 # A list runs for up to about five minutes, so a task waits a little longer than that by default.
 DEFAULT_WAIT_SECONDS = 420.0
 FINISHED = {"completed", "partial"}

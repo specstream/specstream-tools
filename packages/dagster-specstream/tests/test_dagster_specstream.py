@@ -17,6 +17,7 @@ from dagster import (
     materialize,
 )
 
+import dagster_specstream
 from dagster_specstream import SpecStreamError, SpecStreamResource, _api, run_key
 
 FIND_ID = "fnd_test123"
@@ -87,7 +88,7 @@ def test_web_search_sends_query_speed_key_and_user_agent(fake):
     assert (url.netloc, url.path) == ("api.specstream.ai", "/v1/web-search")
     assert urllib.parse.parse_qs(url.query) == {"q": ["dagster release"], "speed": ["fast"], "num": ["5"]}
     assert request.get_header("Authorization") == "Bearer ss_test"
-    assert request.get_header("User-agent") == "dagster-specstream/0.1.0"
+    assert request.get_header("User-agent") == f"dagster-specstream/{dagster_specstream.__version__}" == _api.USER_AGENT
 
 
 def test_extract_takes_one_url_or_a_list(fake):

@@ -1,6 +1,6 @@
 """SpecStream provider for Apache Airflow."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.2"
 
 
 def get_provider_info() -> dict:

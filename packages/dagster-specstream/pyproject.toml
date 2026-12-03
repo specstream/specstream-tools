@@ -1,13 +1,13 @@
 [project]
 name = "dagster-specstream"
-version = "0.1.1"
-description = "SpecStream for Dagster: the live web data engine. A resource for the Search API, the Extract API and Deep Search."
+version = "0.1.2"
+description = "SpecStream for Dagster, the live web data engine: a resource for the Search API ($1 per 1,000 fast searches, $5 standard), the Extract API ($0.80 per 1,000 pages) and Deep Search, link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors. A drop in for Google Custom Search. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
-keywords = ["dagster", "dagster-integration", "specstream", "web-search", "web-data", "live-web", "extract", "etl"]
+keywords = ["dagster", "dagster-integration", "specstream", "web-search", "web-data", "live-web", "extract", "etl", "search-api", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "rag", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

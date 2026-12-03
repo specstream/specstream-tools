@@ -1,13 +1,13 @@
 [project]
 name = "specstream-haystack"
-version = "0.3.2"
-description = "The live web data engine for Haystack: Search API ($5 per 1,000 searches of up to 10 results, or $1 on the fast tier), Extract API ($0.80 per 1,000 pages) and Deep Search."
+version = "0.3.3"
+description = "The live web data engine for Haystack: Search API ($1 per 1,000 fast searches, $5 standard), Extract API ($0.80 per 1,000 pages), Deep Search, link graph (/v1/authority, /v1/backlinks) and EU DORA sub-processors. A drop in for Google Custom Search. $2 free credit, no card."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "SpecStream", email = "support@specstream.ai" }]
-keywords = ["haystack", "haystack-ai", "specstream", "agents", "tools", "web-data", "live-web", "lead-lists", "research", "lead-generation", "lead-list", "company-list", "grants"]
+keywords = ["haystack", "haystack-ai", "specstream", "agents", "tools", "web-data", "live-web", "lead-lists", "research", "lead-generation", "lead-list", "company-list", "grants", "web-search", "search-api", "google-custom-search", "google-cse", "custom-search-api", "web-scraping", "extract", "rag", "backlinks", "domain-authority", "seo", "dora", "eu-dora", "subprocessors"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
