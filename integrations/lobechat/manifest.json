@@ -1,0 +1,207 @@
+{
+  "$schema": "../node_modules/@lobehub/chat-plugin-sdk/schema.json",
+  "identifier": "specstream",
+  "version": "1",
+  "type": "default",
+  "author": "SpecStream",
+  "homepage": "https://specstream.ai",
+  "openapi": "https://raw.githubusercontent.com/specstream/specstream-tools/main/integrations/lobechat/openapi.json",
+  "api": [
+    {
+      "name": "searchWeb",
+      "description": "Search the live web. compact=true returns one best matching passage per source, which keeps the reply small.",
+      "url": "https://api.specstream.ai/v1/web-search",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "The question or search in plain words."
+          },
+          "num": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5,
+            "description": "Results to return, 1 to 20."
+          },
+          "compact": {
+            "type": "boolean",
+            "default": true,
+            "description": "true: title, url, dates and one best matching passage per source."
+          },
+          "source_max_chars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1500,
+            "description": "With compact: most characters per source, 1 to 10000."
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
+    },
+    {
+      "name": "readPages",
+      "description": "Read up to 20 pages or documents and return their main text as markdown. With query, only matching passages come back.",
+      "url": "https://api.specstream.ai/v1/extract",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Page addresses."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "text"
+            ],
+            "default": "markdown"
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional question; returns only the passages that answer it."
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 100000,
+            "description": "Most characters per page when query is set."
+          }
+        },
+        "required": [
+          "urls"
+        ]
+      }
+    },
+    {
+      "name": "domainAuthority",
+      "description": "Domain authority 0 to 100, global rank, referring domains and outbound hosts for up to 100 domains.",
+      "url": "https://api.specstream.ai/v1/authority",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "string",
+            "description": "Comma separated domains, for example stripe.com,adyen.com."
+          }
+        },
+        "required": [
+          "domains"
+        ]
+      }
+    },
+    {
+      "name": "backlinks",
+      "description": "Referring domains of a domain or page, strongest first, with counts and top anchor texts.",
+      "url": "https://api.specstream.ai/v1/backlinks",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "A domain or a full page address."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ],
+            "default": "inbound",
+            "description": "inbound or outbound."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "domains",
+              "pages"
+            ],
+            "default": "domains",
+            "description": "domains or pages."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25,
+            "description": "Rows, 1 to 100."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "authority",
+              "outside"
+            ],
+            "default": "authority",
+            "description": "authority or outside."
+          }
+        },
+        "required": [
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "doraSubprocessors",
+      "description": "An ICT vendor's published subprocessors as EU DORA Register of Information rows (B_05.01, B_05.02) with GLEIF LEIs.",
+      "url": "https://api.specstream.ai/v1/data/dora/subprocessors",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The vendor's domain, for example stripe.com."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json"
+            ],
+            "default": "json",
+            "description": "json."
+          }
+        },
+        "required": [
+          "domain"
+        ]
+      }
+    }
+  ],
+  "meta": {
+    "avatar": "https://specstream.ai/apple-touch-icon.png",
+    "title": "SpecStream",
+    "description": "Live web search with small replies, page reading, domain authority and backlinks for 223.9M domains, and DORA subprocessors with GLEIF LEIs.",
+    "tags": [
+      "web-search",
+      "seo",
+      "backlinks",
+      "compliance"
+    ]
+  },
+  "settings": {
+    "type": "object",
+    "required": [
+      "bearerAuth"
+    ],
+    "properties": {
+      "bearerAuth": {
+        "type": "string",
+        "title": "SpecStream API key",
+        "description": "Create a key at specstream.ai under Agents and API keys.",
+        "format": "password"
+      }
+    }
+  },
+  "systemRole": "Use searchWeb with compact=true for current facts and cite each source url. Use readPages with a query to read only the parts of a page that answer the question. Use domainAuthority and backlinks for SEO questions, and doraSubprocessors for an ICT vendor's fourth parties. A 404 domain_not_found from doraSubprocessors means no tracked list and nothing was charged."
+}

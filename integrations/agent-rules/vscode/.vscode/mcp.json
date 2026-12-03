@@ -1,0 +1,12 @@
+{
+  "inputs": [
+    { "type": "promptString", "id": "specstream-key", "description": "SpecStream API key", "password": true }
+  ],
+  "servers": {
+    "specstream": {
+      "type": "http",
+      "url": "https://api.specstream.ai/mcp",
+      "headers": { "Authorization": "Bearer ${input:specstream-key}" }
+    }
+  }
+}

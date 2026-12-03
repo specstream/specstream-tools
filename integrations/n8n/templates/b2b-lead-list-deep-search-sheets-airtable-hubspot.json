@@ -1,0 +1,854 @@
+{
+  "name": "Build a sourced B2B lead list from the live web into Google Sheets, Airtable or HubSpot with SpecStream",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## A lead list from the live web, with a source on every value\n\nDescribe the leads you need in plain words, for example *dental clinics in Austin with the owner's email* or *Series A fintech startups in Berlin with the CEO*. SpecStream reads the request, prices it, and runs only if the price is within your maximum. Every row comes back with the page it was read from, then goes to **Google Sheets**, **Airtable** or **HubSpot**.\n\n### Set up\n1. Create a SpecStream key at [specstream.ai](https://specstream.ai) and add it as one **Bearer Auth** credential on the SpecStream HTTP nodes.\n2. Connect the destination you want (only that one is used).\n3. Activate the workflow and open the form URL from **Lead request form**.\n\n**Price:** reading and pricing are free. You pay 5¢, 15¢ or $1 per delivered row depending on what the row needs, plus 5¢ for a person's email. Nothing runs above the maximum you type in the form.",
+        "height": 860,
+        "width": 560
+      },
+      "id": "5353a472-7166-5fe0-a0e5-3627e571bdcb",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. The request\nThe form asks what to find, how many and the most you will pay.",
+        "height": 460,
+        "width": 440,
+        "color": 7
+      },
+      "id": "27d2d231-5386-5a05-9301-577836c8beda",
+      "name": "Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Price, approve and wait\nReading and pricing are free. **Approve and start** is the only step that spends, and only up to your maximum. The loop checks every 30 seconds.",
+        "height": 620,
+        "width": 1980,
+        "color": 7
+      },
+      "id": "13bb8e37-e465-5138-963d-caa627511a7b",
+      "name": "Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Your destination\nSheets and Airtable take every column. HubSpot creates or updates a contact for each row with an email.",
+        "height": 620,
+        "width": 900,
+        "color": 7
+      },
+      "id": "1e7245fa-5513-57fc-bdb1-d5ddc3b75439",
+      "name": "Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2440,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Build a lead list",
+        "formDescription": "Describe the companies or people you need. SpecStream finds them on the live web with a source for every value.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What leads do you need?",
+              "fieldType": "textarea",
+              "requiredField": true,
+              "placeholder": "Dental clinics in Austin, Texas with the owner's name and email"
+            },
+            {
+              "fieldLabel": "How many",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Most you will pay in USD",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Send to",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Google Sheets"
+                  },
+                  {
+                    "option": "Airtable"
+                  },
+                  {
+                    "option": "HubSpot"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "840e6feb-3901-5290-bf9c-2e46f4c58107",
+      "name": "Lead request form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        40
+      ],
+      "webhookId": "655b6613-bf42-543a-a9bb-cc831be18567"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73f48d5a-c135-5a3c-8093-fc00e676a26a",
+              "name": "request",
+              "type": "string",
+              "value": "={{ $json['What leads do you need?'] }}"
+            },
+            {
+              "id": "5ff68238-0fa1-568b-8581-8dd8e6b54c36",
+              "name": "count",
+              "type": "number",
+              "value": "={{ Math.max(1, Math.min(500, Number($json['How many']) || 25)) }}"
+            },
+            {
+              "id": "b76e2734-3047-532c-abf6-ce6f71c95914",
+              "name": "max_cents",
+              "type": "number",
+              "value": "={{ Math.round(Number($json['Most you will pay in USD']) * 100) }}"
+            },
+            {
+              "id": "9276242c-dd88-57ce-8f74-8532fa77f6f4",
+              "name": "destination",
+              "type": "string",
+              "value": "={{ $json['Send to'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d35ace5e-b388-50ba-b32c-975556ac1e7b",
+      "name": "Your request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.specstream.ai/v1/parse",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ q: $('Your request').first().json.request, locale: 'en-US' }) }}",
+        "options": {}
+      },
+      "id": "8c8185d2-f19d-5e99-a25c-6ed5e59356d5",
+      "name": "Read the request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9486ca95-98ab-5462-826d-9cbc526a203d",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "runnable",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3ba8a4e9-6cc3-5f78-bb09-0b004304798e",
+      "name": "Clear enough to price?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=SpecStream needs a clearer request before it can price it. It read: \"{{ $json.data.canonical_sentence }}\". Name the kind of company or person, the place and the facts you want."
+      },
+      "id": "64b14acb-292c-51c8-bed5-e76f9d700c4b",
+      "name": "Stop: reword the request",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        900,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.specstream.ai/v1/capacity/quotes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ast_hash: $json.data.ast_hash, operation: 'find', requested_units: $('Your request').first().json.count }) }}",
+        "options": {}
+      },
+      "id": "ec4dde24-1d74-5520-9431-b16132f9ee17",
+      "name": "Get the price",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f7c118b6-681d-5122-ad32-eaf9e0a7ae91",
+              "leftValue": "={{ $json.data.maximum_cents }}",
+              "rightValue": "={{ $('Your request').first().json.max_cents }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6e5d388c-1b29-5964-8f3e-91492ba60b53",
+      "name": "Within your maximum?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "=This list can cost up to ${{ ($json.data.maximum_cents / 100).toFixed(2) }}, above your maximum of ${{ ($('Your request').first().json.max_cents / 100).toFixed(2) }}. Raise the maximum or ask for fewer results."
+      },
+      "id": "11839ca8-9856-5573-9ee7-df9976bbe74d",
+      "name": "Stop: price above your maximum",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.specstream.ai/v1/capacity/executions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ quote_id: $json.data.quote_id, quote_hash: $json.data.quote_hash, confirm_max_cents: $json.data.maximum_cents, idempotency_key: 'leads-' + $execution.id }) }}",
+        "options": {}
+      },
+      "id": "1eddf6a9-d7e0-590d-ba64-9c02a46c33aa",
+      "name": "Approve and start",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "c5262075-72a7-57d6-82e9-26b06fd85da1",
+      "name": "Wait 30 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        40
+      ],
+      "webhookId": "c74447dd-e161-5908-9e7a-93b7a48f1c22"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.specstream.ai/v1/finds/{{ $('Approve and start').first().json.data.find_id }}/rows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "20f4ce2e-53ef-56fb-9b40-35f021a828f8",
+      "name": "Check progress",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6258ca45-7895-5404-bf52-1e792d5f783e",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "queued",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c2aae63a-88f9-5b8b-ab72-0a4dac6cd284",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "planning",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "e508cac4-2f61-5fa0-9f30-201fc1206ff8",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "running",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3ebc94d0-761d-59e5-a62c-119d036b2958",
+      "name": "Finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.specstream.ai/v1/finds/{{ $('Approve and start').first().json.data.find_id }}/rows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "cursor",
+                    "value": "={{ $response.body.data.next_cursor }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.data.next_cursor }}",
+              "limitPagesFetched": true,
+              "maxRequests": 100
+            }
+          }
+        }
+      },
+      "id": "07a5fc66-a788-526f-bf41-969cdb77f2cf",
+      "name": "Get every row",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2220,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per result: each column becomes a field, plus the page the row came from.\nconst out = [];\nfor (const page of $input.all()) {\n  const data = page.json.data || {};\n  const listId = data.find_id;\n  for (const record of data.rows || []) {\n    const row = {};\n    let source;\n    for (const cell of record.cells || []) {\n      // \"matches\" and \"open\" are workspace buttons, not facts.\n      if (['matches', 'open'].includes(cell.column_id)) continue;\n      const label = String(cell.label || cell.column_id || '').trim();\n      if (!label) continue;\n      row[label] = cell.absence ? '' : (cell.display ?? cell.value ?? '');\n      if (!source && cell.provenance && cell.provenance.source_url) source = cell.provenance;\n    }\n    // Extra facts the source published, when present.\n    for (const cell of record.details || []) {\n      const label = String(cell.label || '').trim();\n      const value = cell.display ?? cell.value ?? '';\n      if (!label || label in row || cell.absence || Object.values(row).includes(value)) continue;\n      row[label] = value;\n    }\n    row['Source'] = source ? source.source_url : '';\n    row['Read at'] = source ? source.observed_at : '';\n    row['Found on'] = $now.toFormat('yyyy-MM-dd');\n    row['List id'] = listId;\n    out.push({ json: row });\n  }\n}\nreturn out;\n"
+      },
+      "id": "ec9cc117-7106-5ea5-97b3-5e0a56c50294",
+      "name": "One row per lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2460,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "290596ab-c383-5e25-ae93-880eb88dcb0a",
+                    "leftValue": "={{ $('Your request').first().json.destination }}",
+                    "rightValue": "Google Sheets",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Sheets"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2819dcd8-6e67-549b-aabd-f2c4158eb8e5",
+                    "leftValue": "={{ $('Your request').first().json.destination }}",
+                    "rightValue": "Airtable",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Airtable"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d100b1bb-0e48-5c57-aac8-58f792f7aaca",
+                    "leftValue": "={{ $('Your request').first().json.destination }}",
+                    "rightValue": "HubSpot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HubSpot"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c8056539-2381-512e-b15b-7ef74a664180",
+      "name": "Where to send",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2680,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "id": "a602e20e-a6f0-5eac-813e-df2e46c7ea22",
+      "name": "Add to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2920,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "94a4fa34-7de9-5ae0-a46b-b4a1d762efb7",
+      "name": "Add to Airtable",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2920,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// HubSpot needs an email to create or update a contact. Rows without one are\n// left out here (they stay in the run's list in your SpecStream workspace).\n// Columns are matched by their label; the first pattern that finds a value wins.\nconst CONTACT = /e-?mail|phone|tel|url|website|domain|linkedin/i;\nconst pick = (row, patterns, skip) => {\n  for (const re of patterns) {\n    for (const [k, v] of Object.entries(row)) {\n      if (v && re.test(k) && !(skip && skip.test(k))) return String(v);\n    }\n  }\n  return '';\n};\nconst out = [];\nfor (const { json: row } of $input.all()) {\n  const email = pick(row, [/e-?mail/i]);\n  if (!email || !email.includes('@')) continue;\n  // A person's name lives in columns like Owner, Contact, Founder or CEO; a plain\n  // \"Name\" column names the company or place the row is about.\n  const person = pick(row, [/full name|person|contact name|^contact$/i, /owner|founder|ceo|director|manager|partner|principal/i], CONTACT);\n  const [first, ...rest] = person.split(/\\s+/);\n  out.push({ json: {\n    email,\n    firstName: first || '',\n    lastName: rest.join(' '),\n    company: pick(row, [/company|organi[sz]ation|business|employer/i, /^name$/i], CONTACT),\n    website: pick(row, [/website|domain/i, /url/i]),\n    jobTitle: pick(row, [/job title|^title$|role|position/i], CONTACT),\n    phone: pick(row, [/phone|tel/i]),\n    source: row['Source'] || '',\n  } });\n}\nreturn out;\n"
+      },
+      "id": "8e726df2-0fad-5cd8-9bc0-93f292cb4d4a",
+      "name": "Map to HubSpot fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2920,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "upsert",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $json.firstName }}",
+          "lastName": "={{ $json.lastName }}",
+          "companyName": "={{ $json.company }}",
+          "websiteUrl": "={{ $json.website }}",
+          "jobTitle": "={{ $json.jobTitle }}",
+          "phoneNumber": "={{ $json.phone }}"
+        },
+        "options": {}
+      },
+      "id": "712d38da-0f09-5826-bcc4-13c24ec4420b",
+      "name": "Create or update HubSpot contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        3140,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Read the request": {
+      "main": [
+        [
+          {
+            "node": "Clear enough to price?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear enough to price?": {
+      "main": [
+        [
+          {
+            "node": "Get the price",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: reword the request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the price": {
+      "main": [
+        [
+          {
+            "node": "Within your maximum?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Within your maximum?": {
+      "main": [
+        [
+          {
+            "node": "Approve and start",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: price above your maximum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve and start": {
+      "main": [
+        [
+          {
+            "node": "Wait 30 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 seconds": {
+      "main": [
+        [
+          {
+            "node": "Check progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check progress": {
+      "main": [
+        [
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Get every row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 30 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead request form": {
+      "main": [
+        [
+          {
+            "node": "Your request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your request": {
+      "main": [
+        [
+          {
+            "node": "Read the request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get every row": {
+      "main": [
+        [
+          {
+            "node": "One row per lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per lead": {
+      "main": [
+        [
+          {
+            "node": "Where to send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Where to send": {
+      "main": [
+        [
+          {
+            "node": "Add to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add to Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Map to HubSpot fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to HubSpot fields": {
+      "main": [
+        [
+          {
+            "node": "Create or update HubSpot contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

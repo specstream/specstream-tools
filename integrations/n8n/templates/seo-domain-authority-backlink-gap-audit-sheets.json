@@ -1,0 +1,397 @@
+{
+  "name": "Track domain authority and find backlink gaps against competitors weekly with SpecStream and Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly authority log and backlink gap audit\n\nEvery Monday this workflow scores your site and up to 9 competitors from SpecStream's own link graph (**223.9M scored domains**) and writes two tabs:\n\n* **Authority log**: domain authority (0 to 100), global rank, referring domains and outbound hosts per site, one row per site per week, so you see the trend.\n* **Link gap**: the strongest sites that link to your competitors but **not to you**, ranked by how many competitors they link to. That is your outreach list.\n\n### Set up\n1. Create a SpecStream key at [specstream.ai](https://specstream.ai) and add it as a **Bearer Auth** credential on both SpecStream HTTP nodes.\n2. Fill in **Your sites**.\n3. Pick a sheet and a tab in each Google Sheets node.\n\n**Price per run:** $0.0005 for the authority call (up to 10 domains) plus $0.004 per site for its top 100 referring domains. Six sites cost under 3 cents.",
+        "height": 860,
+        "width": 560
+      },
+      "id": "4feab942-58be-5150-9e10-c70ef4b743d7",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Your site and competitors\nOne item per domain. Your site is always first.",
+        "height": 760,
+        "width": 640,
+        "color": 7
+      },
+      "id": "0503be6e-e3fa-51e5-8d6a-3e97c0f2e3cf",
+      "name": "Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Authority, one call\nGET `/v1/authority?domains=` scores every site at once.",
+        "height": 340,
+        "width": 680,
+        "color": 7
+      },
+      "id": "c7b08413-2488-5698-8740-75c15f6a9f7a",
+      "name": "Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Referring domains and the gap\nGET `/v1/backlinks` per site (top 100 by authority), then the sites that link to competitors and not to you.",
+        "height": 400,
+        "width": 680,
+        "color": 7
+      },
+      "id": "5850d4cf-22d2-5082-b0ec-3902453054f7",
+      "name": "Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "0ece5e3b-2a39-52f3-9e7b-d73554b5d8be",
+      "name": "Every Monday at 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ead49c92-f19c-5a6b-a3fb-0d78daca17a0",
+              "name": "your_domain",
+              "type": "string",
+              "value": "linear.app"
+            },
+            {
+              "id": "0358b100-8ccd-5bbd-8381-1d85accad761",
+              "name": "competitors",
+              "type": "string",
+              "value": "asana.com, monday.com, clickup.com, height.app"
+            },
+            {
+              "id": "69a3cbdd-a0b8-541d-84cc-73e38a81b1d3",
+              "name": "gap_rows",
+              "type": "number",
+              "value": 50
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8bd788f4-2600-5fcc-8e53-2a52b301d2dd",
+      "name": "Your sites",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Your site first, then each competitor: one item per domain.\nconst s = $('Your sites').first().json;\nconst clean = (d) => String(d || '').trim().toLowerCase()\n  .replace(/^https?:\\/\\//, '').replace(/^www\\./, '').replace(/\\/.*$/, '');\nconst you = clean(s.your_domain);\nif (!you) throw new Error('Add your domain in Your sites.');\nconst seen = new Set([you]);\nconst out = [{ json: { domain: you, role: 'you' } }];\nfor (const d of String(s.competitors || '').split(/[\\s,;]+/).map(clean)) {\n  if (!d || !d.includes('.') || seen.has(d)) continue;\n  seen.add(d);\n  out.push({ json: { domain: d, role: 'competitor' } });\n}\nif (out.length > 10) throw new Error('Use at most 9 competitors per run (10 sites in one authority call).');\nreturn out;\n"
+      },
+      "id": "4bc5202b-8ace-5077-842c-06d21ecbdaf3",
+      "name": "Domains to check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.specstream.ai/v1/authority",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domains",
+              "value": "={{ $('Domains to check').all().map(i => i.json.domain).join(',') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1d9fdff7-0abf-5787-a6da-14a7797fb432",
+      "name": "Authority for every site",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        -40
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One row per domain for the authority log.\nconst roles = Object.fromEntries($('Domains to check').all().map((i) => [i.json.domain, i.json.role]));\nconst data = $input.first().json.data || {};\nconst today = $now.toFormat('yyyy-MM-dd');\nreturn (data.results || []).map((r) => ({ json: {\n  date: today,\n  domain: r.domain,\n  role: roles[r.domain] || '',\n  domain_authority: r.domain_authority,\n  global_rank: r.global_rank ?? '',\n  referring_domains: r.referring_domains,\n  outbound_hosts: r.outbound_hosts,\n  in_index: r.known,\n} }));\n"
+      },
+      "id": "35cde20d-c87c-5311-8135-063228e2777b",
+      "name": "One row per site",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "id": "19820763-fac2-5786-a223-3812994d3ed8",
+      "name": "Add to Authority log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.specstream.ai/v1/backlinks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "target",
+              "value": "={{ $json.domain }}"
+            },
+            {
+              "name": "mode",
+              "value": "domains"
+            },
+            {
+              "name": "direction",
+              "value": "inbound"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "sort",
+              "value": "authority"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 3,
+              "batchInterval": 500
+            }
+          }
+        }
+      },
+      "id": "acddf37c-264b-566d-9e88-c3f2d2a76277",
+      "name": "Referring domains per site",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Link gap: sites that link to at least one competitor but not to you,\n// ranked by how many competitors they link to, then by their own authority.\nconst norm = (d) => String(d || '').toLowerCase().replace(/^www\\./, '');\nconst sites = $('Domains to check').all().map((i) => i.json);\nconst you = sites.find((s) => s.role === 'you').domain;\nconst linkers = {};   // referring domain -> { da, competitors:Set, you:boolean }\n$input.all().forEach((item, i) => {\n  const data = item.json.data || {};\n  const target = norm(data.target || (sites[i] && sites[i].domain));\n  for (const ref of data.referring_domains || []) {\n    const d = norm(ref.domain);\n    if (!d || d === target) continue;\n    const entry = (linkers[d] ||= { da: ref.domain_authority || 0, competitors: new Set(), you: false });\n    entry.da = Math.max(entry.da, ref.domain_authority || 0);\n    if (target === you) entry.you = true; else entry.competitors.add(target);\n  }\n});\nconst today = $now.toFormat('yyyy-MM-dd');\nconst limit = Number($('Your sites').first().json.gap_rows) || 50;\nreturn Object.entries(linkers)\n  .filter(([d, e]) => !e.you && e.competitors.size > 0 && !sites.some((s) => s.domain === d))\n  .sort((a, b) => b[1].competitors.size - a[1].competitors.size || b[1].da - a[1].da)\n  .slice(0, limit)\n  .map(([d, e]) => ({ json: {\n    date: today,\n    referring_domain: d,\n    domain_authority: e.da,\n    links_to_competitors: [...e.competitors].join(', '),\n    competitor_count: e.competitors.size,\n    links_to_you: 'no',\n  } }));\n"
+      },
+      "id": "e4d0015e-5f55-5c2f-9ee7-d92775580167",
+      "name": "Find the link gap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "id": "78865281-122d-5bc5-91b8-bc1faf8dc34c",
+      "name": "Add to Link gap",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 7": {
+      "main": [
+        [
+          {
+            "node": "Your sites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your sites": {
+      "main": [
+        [
+          {
+            "node": "Domains to check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Domains to check": {
+      "main": [
+        [
+          {
+            "node": "Authority for every site",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Referring domains per site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authority for every site": {
+      "main": [
+        [
+          {
+            "node": "One row per site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per site": {
+      "main": [
+        [
+          {
+            "node": "Add to Authority log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Referring domains per site": {
+      "main": [
+        [
+          {
+            "node": "Find the link gap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the link gap": {
+      "main": [
+        [
+          {
+            "node": "Add to Link gap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

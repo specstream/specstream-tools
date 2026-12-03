@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "specstream": {
+      "serverUrl": "https://api.specstream.ai/mcp"
+    }
+  }
+}
