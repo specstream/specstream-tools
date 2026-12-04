@@ -1,6 +1,6 @@
 {
   "name": "@specstream/twenty-app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SpecStream for Twenty: fill in a company record from the live web, with the page each fact was read from.",
   "license": "MIT",
   "author": "SpecStream",

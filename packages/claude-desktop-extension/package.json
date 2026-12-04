@@ -1,6 +1,6 @@
 {
   "name": "specstream-claude-desktop-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "SpecStream as a Claude Desktop extension (.mcpb): web search, page reading and structured web data.",
   "license": "MIT",

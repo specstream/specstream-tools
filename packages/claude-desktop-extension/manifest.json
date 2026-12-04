@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "specstream",
   "display_name": "SpecStream",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Web search, page reading and structured web data for Claude, from the live web, with a source URL on every value.",
   "long_description": "SpecStream gives Claude three products on the live web.\n\n**Search API** (`search_web`): ask a question in everyday words and get an answer with its sources in a few seconds. $5 per 1,000 searches of up to 10 results.\n\n**Extract API** (`read_pages`): the main text of up to 20 web pages, PDF, Word or Excel files per call. $0.80 per 1,000 pages; a page with no text is free.\n\n**Deep Search** (`compile` and the tools after it): ask for a complete list or table in plain words and get every match in structured rows, each value with its source URL and read time. Each run is quoted first and starts only after you approve its maximum.\n\nThe extension runs a small local server that forwards Claude's requests over HTTPS to SpecStream's hosted MCP server at `https://api.specstream.ai/mcp`. It needs an API key, which you create under **Agents & API** in your SpecStream workspace. Claude Desktop stores the key in your operating system's keychain. Without a key the extension lists its tools and explains how to get one.",
   "author": {
@@ -40,6 +40,10 @@
     {
       "name": "compile",
       "description": "Read a request for a complete list or table into its conditions and the facts to bring back."
+    },
+    {
+      "name": "find_ready_list",
+      "description": "Find a ready list of companies, places or records that already exists, at a lower price than a new run."
     },
     {
       "name": "quote_capacity_work",

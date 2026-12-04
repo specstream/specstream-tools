@@ -81,6 +81,7 @@ PRESETS: dict[str, tuple[str, ...]] = {
         "browser_read",
     ),
     "lists": (
+        "find_ready_list",
         "compile",
         "edit_spec",
         "spec_options",
@@ -107,7 +108,7 @@ TOOLS_FILE = Path(__file__).with_name("tools.json")
 SERVER_INFO = {
     "name": "specstream",
     "title": "SpecStream",
-    "version": "1.2.11",
+    "version": "1.2.12",
     "websiteUrl": "https://specstream.ai",
 }
 

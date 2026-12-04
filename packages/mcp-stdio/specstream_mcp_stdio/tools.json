@@ -5956,7 +5956,7 @@
           "type": "array"
         },
         "include_domains": {
-          "description": "Only results from these sites: up to 20 domains (apple.com), subdomains (news.nrk.no) or endings (.no), sent as a list or as one comma-separated value. Not with boost_domains.",
+          "description": "The sites results come from, and no others: up to 20 domains, subdomains or endings (.no), sent as a list or as one comma-separated value. Not with boost_domains.",
           "title": "Include Domains",
           "items": {
             "type": "string"
@@ -5965,7 +5965,7 @@
           "type": "array"
         },
         "exclude_domains": {
-          "description": "No results from these sites: up to 20 domains, subdomains or endings (.no), sent as a list or as one comma-separated value.",
+          "description": "Sites left out of the results: up to 20 domains, subdomains or endings (.no), sent as a list or as one comma-separated value.",
           "title": "Exclude Domains",
           "items": {
             "type": "string"
@@ -5974,7 +5974,7 @@
           "type": "array"
         },
         "boost_domains": {
-          "description": "Results from these sites first: up to 20 domains (nrk.no), subdomains (news.nrk.no) or endings (.no), sent as a list or as one comma-separated value. The search also asks for these sites by name, to bring up their pages where the plain query returns none, and the other results follow. Works with speed fast and default; not with news or images.",
+          "description": "Sites whose results come first: up to 20 domains, subdomains or endings (.no), sent as a list or as one comma-separated value. The search also asks for these sites by name, to bring up their pages where the plain query returns none, and the other results follow. Works with speed fast and default; not with news or images.",
           "title": "Boost Domains",
           "items": {
             "type": "string"
@@ -6494,10 +6494,10 @@
     "description": "Returns domain authority (0 to 100), estimated global rank, referring domain count and outbound host count for up to 100 public domains from the web link graph. A call for 1 to 10 domains takes $0.0005 from the account's balance; 11 to 100 domains takes $0.002.",
     "annotations": {
       "title": "Check domain authority",
-      "readOnlyHint": false,
+      "readOnlyHint": true,
       "destructiveHint": false,
       "openWorldHint": false,
-      "idempotentHint": false
+      "idempotentHint": true
     },
     "inputSchema": {
       "additionalProperties": false,
@@ -6518,6 +6518,30 @@
       ],
       "title": "CheckDomainAuthorityArgs",
       "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "authority_sites": {
+          "type": "integer"
+        },
+        "results": {
+          "type": "array",
+          "items": {}
+        },
+        "took_ms": {
+          "type": "integer"
+        },
+        "price_usd": {
+          "type": "number"
+        }
+      }
     }
   },
   {
@@ -6526,10 +6550,10 @@
     "description": "Returns inbound referring domains, top linking pages, anchor texts and authority scores for a public domain or page URL, or outbound linked hosts when direction is outbound. A call takes $0.004 from the account's balance.",
     "annotations": {
       "title": "Read domain backlinks",
-      "readOnlyHint": false,
+      "readOnlyHint": true,
       "destructiveHint": false,
       "openWorldHint": false,
-      "idempotentHint": false
+      "idempotentHint": true
     },
     "inputSchema": {
       "additionalProperties": false,
@@ -6601,6 +6625,64 @@
       ],
       "title": "GetBacklinksArgs",
       "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "authority": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "counts": {
+          "type": "object"
+        },
+        "referring_domains": {
+          "type": "array",
+          "items": {}
+        },
+        "links": {
+          "type": "array",
+          "items": {}
+        },
+        "items": {
+          "type": "array",
+          "items": {}
+        },
+        "hosts": {
+          "type": "array",
+          "items": {}
+        },
+        "top_anchors": {
+          "type": "array",
+          "items": {}
+        },
+        "timed_out": {
+          "type": "boolean"
+        },
+        "took_ms": {
+          "type": "integer"
+        },
+        "price_usd": {
+          "type": "number"
+        }
+      }
     }
   },
   {
@@ -6609,10 +6691,10 @@
     "description": "Returns the link anchor texts and most linked pages for a public domain or page URL, ordered by referring domain count. A call takes $0.003 from the account's balance.",
     "annotations": {
       "title": "Read anchor texts",
-      "readOnlyHint": false,
+      "readOnlyHint": true,
       "destructiveHint": false,
       "openWorldHint": false,
-      "idempotentHint": false
+      "idempotentHint": true
     },
     "inputSchema": {
       "additionalProperties": false,
@@ -6638,6 +6720,55 @@
       ],
       "title": "GetAnchorTextsArgs",
       "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "total_linked_pages": {
+          "type": "integer"
+        },
+        "known": {
+          "type": "boolean"
+        },
+        "referring_domains": {
+          "type": "integer"
+        },
+        "first_seen": {
+          "type": "string"
+        },
+        "last_seen": {
+          "type": "string"
+        },
+        "top_anchors": {
+          "type": "array",
+          "items": {}
+        },
+        "top_pages": {
+          "type": "array",
+          "items": {}
+        },
+        "timed_out": {
+          "type": "boolean"
+        },
+        "took_ms": {
+          "type": "integer"
+        },
+        "price_usd": {
+          "type": "number"
+        }
+      }
     }
   },
   {
@@ -6646,10 +6777,10 @@
     "description": "Returns a full domain intelligence bundle combining domain authority, global rank, site profile, published contacts, structured schema items, outbound hosts and top anchor texts in one call. A call takes $0.01 from the account's balance.",
     "annotations": {
       "title": "Read site intelligence",
-      "readOnlyHint": false,
+      "readOnlyHint": true,
       "destructiveHint": false,
       "openWorldHint": false,
-      "idempotentHint": false
+      "idempotentHint": true
     },
     "inputSchema": {
       "additionalProperties": false,
@@ -6667,6 +6798,48 @@
       ],
       "title": "GetSiteIntelligenceArgs",
       "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "authority": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "profile": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "contacts": {
+          "type": "array",
+          "items": {}
+        },
+        "structured_items": {
+          "type": "object"
+        },
+        "outbound_links": {
+          "type": "object"
+        },
+        "anchors": {
+          "type": "object"
+        },
+        "took_ms": {
+          "type": "integer"
+        },
+        "price_usd": {
+          "type": "number"
+        }
+      }
     }
   },
   {
@@ -6696,6 +6869,88 @@
       ],
       "title": "GetDoraSubprocessorsArgs",
       "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "regulation": {
+          "type": "string"
+        },
+        "templates": {
+          "type": "array",
+          "items": {}
+        },
+        "provider": {
+          "type": "object"
+        },
+        "subprocessors_count": {
+          "type": "integer"
+        },
+        "columns": {
+          "type": "array",
+          "items": {}
+        },
+        "rows": {
+          "type": "array",
+          "items": {}
+        },
+        "took_ms": {
+          "type": "integer"
+        },
+        "price_usd": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  {
+    "name": "find_ready_list",
+    "title": "Find a ready list",
+    "description": "Fits first when the user asks for a list of companies, places or records. Searches SpecStream's ready lists, already built from public sources and kept current, and returns up to five matches with each list's title, row count and page. A ready list costs less than a new find of the same rows. No match means a new find is the way. Nothing is charged.",
+    "annotations": {
+      "title": "Find a ready list",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "The list asked for in plain words, for example starbucks locations, form d filings in texas or dentists in california.",
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "FindReadyListArgs",
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "description": "The ready lists that match, each with its title, page and row count.",
+      "properties": {
+        "lists": {
+          "type": "array",
+          "items": {},
+          "description": "The matching ready lists, up to five."
+        },
+        "message": {
+          "type": "string",
+          "description": "Why no list matched."
+        }
+      }
     }
   },
   {
