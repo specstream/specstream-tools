@@ -3,8 +3,27 @@
   "name": "ai.specstream/specstream",
   "title": "SpecStream",
   "description": "The live web data engine: Search API, Extract API, Deep Search, monitors, Backlinks, EU DORA, lists",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "websiteUrl": "https://specstream.ai",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@specstream/mcp",
+      "version": "1.0.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SPECSTREAM_API_KEY",
+          "description": "Your SpecStream API key. Create one under Agents & API in the workspace.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
