@@ -25,7 +25,7 @@ const MISSING_KEY =
 const SERVER_INFO = {
   name: "specstream",
   title: "SpecStream",
-  version: "1.0.0",
+  version: "1.0.1",
   websiteUrl: "https://specstream.ai",
 };
 

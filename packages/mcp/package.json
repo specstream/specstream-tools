@@ -1,7 +1,7 @@
 {
   "name": "@specstream/mcp",
-  "version": "1.0.0",
-  "description": "MCP stdio proxy for SpecStream, the live web data engine (#1 across 15 public benchmarks): Search API, Extract API, and Deep Search with source URLs on every row. $2 free credit, no card.",
+  "version": "1.0.1",
+  "description": "SpecStream MCP server, the live web data engine: Search API, the most accurate web search API in the world, Extract API and Deep Search for any local MCP client, each result with its source. $2 free credit, no card.",
   "license": "MIT",
   "type": "module",
   "bin": {

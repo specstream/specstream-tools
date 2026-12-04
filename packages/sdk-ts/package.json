@@ -1,6 +1,6 @@
 {
   "name": "@specstream/sdk",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "TypeScript client for the live web data engine: Search API ($5 per 1,000 searches of up to 10 results, or $1 on the fast tier), Extract API ($0.80 per 1,000 pages) and Deep Search, each result with its source. Also a link graph API (backlinks, anchors, domain authority across 223.9M domains) and the EU DORA Register of Information sub-processor API.",
   "type": "module",
   "main": "./dist/index.js",

@@ -1,13 +1,13 @@
 # @specstream/mcp
 
-Official stdio MCP server launcher for [SpecStream](https://specstream.ai), the live web data engine (#1 across 15 public web search and extraction benchmarks).
+SpecStream is the live web data engine. One platform to build, search, extract, enrich, map, and monitor data across the entire web.
 
-Use `npx -y @specstream/mcp` with any local MCP client (Claude Desktop, Cursor, Windsurf, Cline, Zed, Continue) to connect directly to `https://api.specstream.ai/mcp` with zero external dependencies.
+This package runs SpecStream as a local stdio MCP server. Claude Desktop, Cursor, Windsurf, Cline, Zed, Continue and any other MCP client start it with `npx -y @specstream/mcp`, and it connects to `https://api.specstream.ai/mcp` with no other dependencies.
 
 ## Quick start
 
-1. Create an API key under **Agents & API** at [specstream.ai/workspace](https://specstream.ai/workspace). New accounts start with $2 of free credit, no card required (2,000 fast searches at $1/1K).
-2. Add `@specstream/mcp` to your MCP client configuration:
+1. Create an API key under **Agents & API** at [specstream.ai/workspace](https://specstream.ai/workspace). A new account gets $2 of credit with no card, enough for 2,000 fast searches.
+2. Add SpecStream to your MCP client configuration:
 
 ```json
 {
@@ -23,16 +23,20 @@ Use `npx -y @specstream/mcp` with any local MCP client (Claude Desktop, Cursor, 
 }
 ```
 
-## Available capabilities
+Without a key the server still lists every tool, so clients and registries can read them, and a tool call explains how to get a key.
 
-- **Search API (`search_web`)**: Live web search ranked #1 across 15 public benchmarks. $5 per 1,000 default searches or $1 per 1,000 on the fast tier.
-- **Extract API (`read_pages`)**: Clean Markdown or plain text from up to 20 URLs per call, including web pages, PDFs, Word, and Excel. $0.80 per 1,000 pages; pages with no text are not charged.
-- **Deep Search**: Describe any list or dataset in plain words, review the quote before spending, and receive verified rows with source URLs.
+## The three products
+
+* **Search API (`search_web`)**: the most accurate web search API in the world ([scores and method](https://specstream.ai/benchmarks)). $5 per 1,000 searches of up to 10 results, or $1 per 1,000 on the fast tier.
+* **Extract API (`read_pages`)**: clean Markdown or text from up to 20 URLs per call, web pages, PDF, Word and Excel files included. $0.80 per 1,000 pages, and a page with no text is not charged.
+* **Deep Search (`compile`, `quote_capacity_work`, `authorize_capacity_work`)**: describe the data in plain words, read the quote with its maximum before anything runs, and receive structured rows with a source URL on each value.
+
+The full list of 143 tools is in `tools.json`, including domain authority, backlinks, EU DORA subprocessors with their LEIs, ready lists and research reports.
 
 ## Environment variables
 
-- `SPECSTREAM_API_KEY`: Your SpecStream Bearer API key (required to execute tools).
-- `SPECSTREAM_MCP_URL`: Optional endpoint override (defaults to `https://api.specstream.ai/mcp`).
+* `SPECSTREAM_API_KEY`: your SpecStream API key, required to run tools.
+* `SPECSTREAM_MCP_URL`: optional endpoint override, `https://api.specstream.ai/mcp` by default.
 
 ## License
 

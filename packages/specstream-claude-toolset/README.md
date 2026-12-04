@@ -6,6 +6,8 @@ Claude navigates, reads, clicks and types in a real browser that SpecStream host
 
 A session costs $0.10 an hour, charged by the second. The driver opens it on Claude's first call and releases it on `close()`.
 
+A free account comes with $2 of credit and needs no card: [specstream.ai](https://specstream.ai/signup).
+
 ## Install
 
 ```bash

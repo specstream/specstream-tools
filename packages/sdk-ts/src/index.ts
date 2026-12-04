@@ -287,7 +287,7 @@ export class Client {
     return this.request("GET", path) as Promise<Schemas["WorkspaceSearchPage"]>;
   }
 
-  webSearch(query: { "q": string; "passages"?: boolean; "compact"?: boolean; "source_max_chars"?: number; "num"?: number; "page"?: number; "speed"?: "default" | "fast"; "news"?: boolean; "language"?: string; "country"?: string; "safe"?: "off" | "moderate" | "strict"; "engines"?: string; "engines_asked"?: boolean; "images"?: boolean; "image_size"?: string; "min_width"?: number; "min_height"?: number; "max_width"?: number; "max_height"?: number; "image_type"?: string; "image_color"?: string; "image_aspect"?: string; "like"?: Array<string>; "unlike"?: Array<string>; "pages_wait_ms"?: number; }): Promise<Schemas["WebSearchPage"]> {
+  webSearch(query: { "q": string; "passages"?: boolean; "compact"?: boolean; "source_max_chars"?: number; "num"?: number; "page"?: number; "speed"?: "default" | "fast"; "news"?: boolean; "language"?: string; "country"?: string; "safe"?: "off" | "moderate" | "strict"; "engines"?: string; "engines_asked"?: boolean; "images"?: boolean; "image_size"?: string; "min_width"?: number; "min_height"?: number; "max_width"?: number; "max_height"?: number; "image_type"?: string; "image_color"?: string; "image_aspect"?: string; "like"?: Array<string>; "unlike"?: Array<string>; "include_domains"?: Array<string>; "exclude_domains"?: Array<string>; "boost_domains"?: Array<string>; "pages_wait_ms"?: number; }): Promise<Schemas["WebSearchPage"]> {
     let path = `/v1/web-search`;
     const queryString = new URLSearchParams();
     for (const [key, value] of Object.entries(query))
@@ -1422,7 +1422,7 @@ export class Client {
       Authorization: token,
       Accept: "application/json",
       "Content-Type": "application/json",
-      "User-Agent": "specstream-typescript/1.4.0",
+      "User-Agent": "specstream-typescript/1.5.0",
     };
   }
 

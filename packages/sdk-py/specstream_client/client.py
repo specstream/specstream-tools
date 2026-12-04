@@ -20,7 +20,7 @@ from specstream_client.families import FAMILIES
 from specstream_client.monitors import MonitorsMixin
 
 DEFAULT_BASE_URL = "https://api.specstream.ai"
-USER_AGENT = "specstream-python/1.6.0"
+USER_AGENT = "specstream-python/1.7.0"
 
 OpenFn = Callable[[urllib.request.Request, float], Any]
 
@@ -325,6 +325,9 @@ class Client(MonitorsMixin, BrowserMixin):
         image_aspect: str | None = None,
         like: list[str] | None = None,
         unlike: list[str] | None = None,
+        include_domains: list[str] | None = None,
+        exclude_domains: list[str] | None = None,
+        boost_domains: list[str] | None = None,
         pages_wait_ms: int | None = None,
     ) -> dict[str, Any]:
         """
@@ -356,6 +359,9 @@ class Client(MonitorsMixin, BrowserMixin):
             "image_aspect": image_aspect,
             "like": like,
             "unlike": unlike,
+            "include_domains": include_domains,
+            "exclude_domains": exclude_domains,
+            "boost_domains": boost_domains,
             "pages_wait_ms": pages_wait_ms,
         }
         encoded = urlencode(
@@ -1879,7 +1885,8 @@ class Client(MonitorsMixin, BrowserMixin):
         cleaned = [d.strip() for item in items for d in str(item).split(",") if d.strip()]
         if not cleaned:
             raise ValueError("authority needs at least one domain")
-        return self._request("GET", "/v1/authority?" + urlencode({"domains": ",".join(cleaned)}), None)
+        query = urlencode({"domains": ",".join(cleaned)})
+        return self._request("GET", "/v1/authority?" + query, None)
 
     def backlinks(
         self,
@@ -1894,7 +1901,13 @@ class Client(MonitorsMixin, BrowserMixin):
     ) -> dict[str, Any]:
         """Referring domains and linking pages for a domain or page URL."""
         query: dict[str, Any] = {"target": _target(domain), "limit": limit}
-        extra = {"offset": offset, "mode": mode, "direction": direction, "per_site": per_site, "sort": sort}
+        extra = {
+            "offset": offset,
+            "mode": mode,
+            "direction": direction,
+            "per_site": per_site,
+            "sort": sort,
+        }
         query.update({k: v for k, v in extra.items() if v is not None})
         return self._request("GET", "/v1/backlinks?" + urlencode(query), None)
 
@@ -1904,8 +1917,9 @@ class Client(MonitorsMixin, BrowserMixin):
         return self._request("GET", "/v1/anchors?" + query, None)
 
     def site_intel(self, domain: str) -> dict[str, Any]:
-        """Authority, rank, profile, contacts, schema items, outbound hosts and anchors in one call."""
-        return self._request("GET", "/v1/site-intel?" + urlencode({"domain": _target(domain)}), None)
+        """Authority, rank, profile, contacts, schema, outbound hosts and anchors in one call."""
+        query = urlencode({"domain": _target(domain)})
+        return self._request("GET", "/v1/site-intel?" + query, None)
 
     def dora_subprocessors(self, domain: str, *, format: str = "json") -> dict[str, Any] | str:
         """EU DORA Register of Information rows for one ICT vendor's fourth parties.
@@ -1914,14 +1928,17 @@ class Client(MonitorsMixin, BrowserMixin):
         ``format="roi_csv"`` (or ``"csv"``) returns the B_05.01/B_05.02 CSV text.
         """
         fmt = "roi_csv" if format.strip().lower() in ("csv", "roi_csv") else format.strip().lower()
-        path = "/v1/data/dora/subprocessors?" + urlencode({"domain": _target(domain), "format": fmt})
+        query = urlencode({"domain": _target(domain), "format": fmt})
+        path = "/v1/data/dora/subprocessors?" + query
         status, text = self._transport("GET", path, None)
         if fmt == "roi_csv":
             return text
         try:
             loaded = json.loads(text)
         except ValueError as exc:
-            raise SpecstreamError(f"GET {path} returned invalid JSON", status=status, body=text) from exc
+            raise SpecstreamError(
+                f"GET {path} returned invalid JSON", status=status, body=text
+            ) from exc
         if not isinstance(loaded, dict) or loaded.get("ok") is False:
             raise SpecstreamError(f"GET {path} failed", status=status, body=loaded)
         return cast(dict[str, Any], loaded)

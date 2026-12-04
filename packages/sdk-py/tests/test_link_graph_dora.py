@@ -65,14 +65,18 @@ class LinkGraphTests(unittest.TestCase):
         Client("k", opener=opener).backlinks("stripe.com", limit=20, direction="outbound")
         method, path, query = _split(seen[0])
         self.assertEqual((method, path), ("GET", "/v1/backlinks"))
-        self.assertEqual(query, {"target": ["stripe.com"], "limit": ["20"], "direction": ["outbound"]})
+        self.assertEqual(
+            query, {"target": ["stripe.com"], "limit": ["20"], "direction": ["outbound"]}
+        )
 
     def test_anchors_and_site_intel(self):
         seen, opener = _recorder({"ok": True})
         client = Client("k", opener=opener)
         client.anchors("stripe.com")
         client.site_intel("stripe.com")
-        self.assertEqual(_split(seen[0])[1:], ("/v1/anchors", {"target": ["stripe.com"], "limit": ["50"]}))
+        self.assertEqual(
+            _split(seen[0])[1:], ("/v1/anchors", {"target": ["stripe.com"], "limit": ["50"]})
+        )
         self.assertEqual(_split(seen[1])[1:], ("/v1/site-intel", {"domain": ["stripe.com"]}))
 
 
@@ -87,7 +91,8 @@ class DoraTests(unittest.TestCase):
         self.assertEqual(query, {"domain": ["stripe.com"], "format": ["json"]})
 
     def test_csv_returns_text(self):
-        seen, opener = _recorder(b"provider_domain,provider_legal_name\nstripe.com,Stripe\n", raw=True)
+        csv_body = b"provider_domain,provider_legal_name\nstripe.com,Stripe\n"
+        seen, opener = _recorder(csv_body, raw=True)
         out = Client("k", opener=opener).dora_subprocessors("stripe.com", format="csv")
         self.assertTrue(out.startswith("provider_domain,"))
         self.assertEqual(_split(seen[0])[2]["format"], ["roi_csv"])
