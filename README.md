@@ -236,6 +236,8 @@ exa = Exa(api_key=os.environ["SPECSTREAM_API_KEY"], base_url="https://api.specst
 [![SpecStream MCP server](https://glama.ai/mcp/connectors/ai.specstream/specstream/badges/score.svg)](https://glama.ai/mcp/connectors/ai.specstream/specstream)
 [![specstream/specstream-tools MCP server](https://glama.ai/mcp/servers/specstream/specstream-tools/badges/score.svg)](https://glama.ai/mcp/servers/specstream/specstream-tools)
 [![Add to Replit](https://replit.com/badge?caption=Add%20to%20Replit)](https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IlNwZWNTdHJlYW0iLCJiYXNlVXJsIjoiaHR0cHM6Ly9hcGkuc3BlY3N0cmVhbS5haS9tY3AifQ==)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-specstream-specstream-tools-fb283202/badge.svg)](https://www.tensorblock.co/mcp/servers/github-specstream-specstream-tools-fb283202)
+
 
 This repository holds what you install around SpecStream: MCP client setup, agent plugins and skills, SDKs, the n8n node, a GitHub Action, and examples. The product itself runs at [specstream.ai](https://specstream.ai). Licensed MIT.
 
