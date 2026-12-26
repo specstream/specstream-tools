@@ -31,7 +31,7 @@ Free interactive tools (no account required): [Google CSE Migrator](https://spec
 
 ## More from SpecStream
 
-- **Ready lists first.** The hosted [MCP server](https://specstream.ai/docs/mcp) has `find_ready_list`: it finds a list SpecStream already keeps current (companies, places or records) at no charge, before you pay for a new find. The newest 100 rows of a ready list are $15, tax included. Browse them in the [Dataset Finder](https://specstream.ai/tools/dataset-finder) or the [Hugging Face Space](https://huggingface.co/spaces/SpecStreamAI/global-b2b-dataset-finder).
+- **Ready lists first.** The hosted [MCP server](https://specstream.ai/docs/mcp) has `find_ready_list`: it finds a list SpecStream already keeps current (companies, places or records) at no charge, before you pay for a new find. Instant CSV lists run $29, $49, $99, and $249 USD with a free 5 row sample CSV and no account required across 58.9M+ datasets at [specstream.ai/data](https://specstream.ai/data) and verified market reports at [specstream.ai/reports](https://specstream.ai/reports). Browse them in the [Dataset Finder](https://specstream.ai/tools/dataset-finder) or the [Hugging Face Space](https://huggingface.co/spaces/SpecStreamAI/global-b2b-dataset-finder).
 - **Drop in search routes.** Change one base address and keep your code: Google Custom Search JSON API (Google ends it for existing customers on January 1, 2027), Exa, SerpApi (`google`, `google_news`, `google_images` and `bing_images` engines), Tavily, Brave Search, Firecrawl and Bing Web Search v7. Guides at [specstream.ai/migrate](https://specstream.ai/migrate).
 - **Prices.** $1 per 1,000 fast searches, $5 per 1,000 default searches, $0.80 per 1,000 pages read, $4 per 1,000 backlink lookups and $0.50 per 1,000 authority checks. The [Search Pack](https://specstream.ai/deals#packs) is 80,000 fast searches for $49. A top up of $1,000 or more adds 20%, so $1,000 buys $1,200 of credit. The Pro Pass is $49 a month with $49 of API credit and 5,000 ready list rows. New accounts start with $2 of credit, no card.
 - **GitHub Marketplace.** [DORA Subprocessor Check](https://github.com/marketplace/actions/specstream-dora-subprocessor-check) and [Backlink and Authority Check](https://github.com/marketplace/actions/specstream-backlink-and-authority-check).
@@ -56,6 +56,16 @@ Keep your code and its reply shape. Change the base address and the key:
 | Bing Web Search API v7 | `https://api.specstream.ai/v7.0/search` | [/migrate/bing-web-search-v7](https://specstream.ai/migrate/bing-web-search-v7) |
 
 A drop-in search runs the fast search at $1 per 1,000; a call that asks for an answer or a thorough mode runs the default search at $5 per 1,000. Keys, headers and every price: [Drop-in for the API you already call](#drop-in-for-the-api-you-already-call).
+
+## Flagship live datasets (5 row free sample CSV, instant download)
+
+* [Companies Using Vercel](https://specstream.ai/data/companies-using/vercel) (28,124 companies, $99 USD)
+* [Companies Using Lovable](https://specstream.ai/data/companies-using/lovable) (74 companies, $29 USD)
+* [Companies Using OpenAI as a Subprocessor](https://specstream.ai/data/subprocessors/vendor/openai) (3,062 companies, $49 USD)
+* [Companies Using Anthropic as a Subprocessor](https://specstream.ai/data/subprocessors/vendor/anthropic) (3,285 companies, $49 USD)
+* [US Gyms and Fitness Centers](https://specstream.ai/data/businesses/gyms/united-states) (93,984 businesses, $99 USD)
+* [Newly Funded US Startups (SEC Form D)](https://specstream.ai/data/funded-startups)
+* [Verified Market Reports](https://specstream.ai/reports)
 
 ## Live datasets
 
