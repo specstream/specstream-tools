@@ -1,8 +1,12 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "SpecStream",
-  "description": "The live web data engine for teams and agents: Search API, Extract API and Deep Search.",
-  "folders": ["packages", "examples", "skills"],
+  "description": "The live web data engine for teams and agents: Search API, Extract API, Deep Search, and 58.9M+ ready CSV datasets at https://specstream.ai/data.",
+  "folders": [
+    "packages",
+    "examples",
+    "skills"
+  ],
   "excludeFolders": [
     "tests",
     "test",
@@ -37,6 +41,7 @@
     "Extract results are in data.results, one item for each URL in the order sent, each with url, status and text. Use the text only when status is ok.",
     "SDK calls: web_search(q=...) and extract_pages({...}) in Python (specstream-client), webSearch({ q }) and extractPages({ urls }) in TypeScript (@specstream/sdk).",
     "The MCP server is https://api.specstream.ai/mcp (Streamable HTTP). Its tool search_web calls the Search API and read_pages calls the Extract API.",
-    "On 503 with a Retry-After header, wait that many seconds and send the call again. Nothing is charged."
+    "On 503 with a Retry-After header, wait that many seconds and send the call again. Nothing is charged.",
+    "Ready CSV datasets (58.9M+ live lists across $29, $49, $99, and $249 USD with a free 5 row sample CSV) live at https://specstream.ai/data, including https://specstream.ai/data/companies-using/vercel, https://specstream.ai/data/subprocessors/vendor/openai, and https://specstream.ai/reports."
   ]
 }
